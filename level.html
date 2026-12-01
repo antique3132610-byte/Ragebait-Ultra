@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rage Bait</title>
+<link rel="stylesheet" href="style.css">
+<style>
+ body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 16px 30px}
+ .x{position:fixed;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:var(--ink);font-size:1.3rem;cursor:pointer}
+ .x:hover{background:var(--pink)}
+ main{width:min(94vw,680px);text-align:center}
+ h1{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(2.2rem,8vw,3.6rem);margin:0;text-shadow:3px 3px 0 var(--pink)}
+ .sub{font-size:1.2rem;opacity:.85;margin:4px 0 22px}
+ .best{font-size:1.2rem;margin-bottom:28px}
+ .row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+ .hud{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+ #timer{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+ .meterbox{display:flex;align-items:center;gap:10px;flex:1;min-width:200px;justify-content:flex-end}
+ .meter{flex:1;max-width:240px;height:14px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
+ #fill{height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--pink));transition:width .25s}
+ #arena{position:relative;height:min(50vh,360px);min-height:260px;border-radius:18px;background:rgba(0,0,0,.3);border:2px dashed rgba(255,255,255,.2);overflow:hidden}
+ .tbtn{position:absolute;white-space:nowrap;transition:left .22s,top .22s,transform .08s,box-shadow .08s}
+ #arena.max{animation:shake .35s infinite}
+ @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+ #msg{min-height:3em;margin:14px 0}
+</style>
+</head>
+<body>
+<button class="x" id="x" aria-label="Close and go back to levels">✕</button>
+<main>
+  <section id="lobby">
+    <h1>Rage Bait Level <span id="num"></span></h1>
+    <p class="sub" id="name"></p>
+    <p class="best">Best survived: <strong id="best"></strong></p>
+    <div class="row">
+      <button class="btn alt" id="fakeStart">Start the game</button>
+      <button class="btn" id="leaveLobby">Leave lobby</button>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="hud">
+      <span id="timer">0:00.0</span>
+      <div class="meterbox"><span>Rage</span><div class="meter"><div id="fill"></div></div><b id="pct">0%</b></div>
+    </div>
+    <div id="arena"></div>
+    <p id="msg"></p>
+    <button class="btn" id="quit">I got rage baited and let me leave please</button>
+  </section>
+
+  <section id="result" hidden>
+    <h1>You survived</h1>
+    <p class="sub" id="survived"></p>
+    <p class="best" id="recordLine"></p>
+    <div class="row">
+      <button class="btn" id="again">Try again</button>
+      <a class="btn alt" href="levels.html">Back to levels</a>
+    </div>
+  </section>
+</main>
+
+<script src="common.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let N=parseInt(new URLSearchParams(location.search).get('level'),10);
+if(!(N>=1&&N<=10))N=1;
+const L=LEVELS[N-1];
+document.title='Rage Bait Level '+N;
+document.body.style.background='radial-gradient(circle at 20% 0,'+L.c[0]+','+L.c[1]+' 75%)';
+document.body.style.backgroundAttachment='fixed';
+$('num').textContent=N;$('name').textContent=L.n;
+const b0=getBest(N);$('best').textContent=b0?fmt(b0):'No record yet';
+
+let running=false,start=0,timer=null,rage=0,stopLevel=null;
+const clock=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+const say=t=>{$('msg').textContent=t};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function bump(n){
+  rage=Math.min(100,rage+n);
+  $('fill').style.width=rage+'%';
+  $('pct').textContent=Math.round(rage)+'%';
+  $('arena').classList.toggle('max',rage>=100);
+}
+
+/* ---------- Level 1: The Shy Button (infinite) ---------- */
+function level1(){
+  const arena=$('arena');
+  const taunts=['Wow, so close. Not.','Too slow!','Did you blink?','Nope.','Almost. Not really.','Try harder.'];
+  let last=0,wins=0;const decoys=[];
+  const mk=()=>{const b=document.createElement('button');b.className='btn tbtn';b.textContent='Click me to win';arena.appendChild(b);return b};
+  const place=el=>{
+    el.style.left=Math.random()*(arena.clientWidth-el.offsetWidth)+'px';
+    el.style.top=Math.random()*(arena.clientHeight-el.offsetHeight)+'px';
+  };
+  const real=mk();place(real);
+  say('Click the button. Easy.');
+  function addDecoy(){
+    const d=mk();place(d);
+    d.onclick=()=>{bump(5);say('Fake! That one was a decoy.');place(d)};
+    decoys.push(d);
+  }
+  real.onclick=()=>{
+    wins++;bump(8);
+    say('You win! ...just kidding ('+wins+'). Go again.');
+    if(decoys.length<8)addDecoy();
+    place(real);
+  };
+  function near(e){
+    const now=performance.now();
+    if(now-last<450)return;
+    const a=arena.getBoundingClientRect(),r=real.getBoundingClientRect();
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const dx=cx-e.clientX,dy=cy-e.clientY,d=Math.hypot(dx,dy);
+    if(d>95+Math.min(60,(now-start)/3000))return;
+    const k=170/(d||1);
+    const nx=Math.min(Math.max(cx+dx*k-a.left-r.width/2,0),a.width-r.width);
+    const ny=Math.min(Math.max(cy+dy*k-a.top-r.height/2,0),a.height-r.height);
+    if(Math.hypot(nx-(r.left-a.left),ny-(r.top-a.top))<50){say('Cornered! Fine, you can have this one.');return}
+    last=now;bump(3);say(pick(taunts));
+    real.style.left=nx+'px';real.style.top=ny+'px';
+  }
+  arena.addEventListener('pointermove',near);
+  arena.addEventListener('pointerdown',near);
+  return()=>{arena.removeEventListener('pointermove',near);arena.removeEventListener('pointerdown',near)};
+}
+
+/* Add new levels here: games[2]=level2; etc. */
+const games={1:level1};
+
+/* ---------- Flow ---------- */
+$('fakeStart').onclick=()=>{};            /* does nothing, on purpose */
+$('leaveLobby').onclick=()=>{$('lobby').hidden=true;$('game').hidden=false;begin()};
+$('quit').onclick=end;
+$('x').onclick=()=>{if(running)end();location.href='levels.html'};
+$('again').onclick=()=>location.reload();
+
+function begin(){
+  running=true;start=performance.now();
+  timer=setInterval(()=>{$('timer').textContent=clock((performance.now()-start)/1000)},100);
+  if(games[N])stopLevel=games[N]();
+  else $('arena').innerHTML='<p style="padding:40px">This level is still being built. Check back soon.</p>';
+}
+function end(){
+  if(!running)return;
+  running=false;clearInterval(timer);
+  if(stopLevel)stopLevel();
+  const s=(performance.now()-start)/1000,built=!!games[N],isNew=built&&saveBest(N,s);
+  $('game').hidden=true;$('result').hidden=false;
+  $('survived').textContent=built?fmt(s):'This level has no game yet.';
+  $('recordLine').textContent=!built?'':isNew?'New best for this level!':'Best: '+fmt(getBest(N));
+}
+</script>
+</body>
+</html>
