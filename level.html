@@ -23,7 +23,8 @@
  .tbtn{position:absolute;white-space:nowrap;transition:left .22s,top .22s,transform .08s,box-shadow .08s}
  #arena.max{animation:shake .35s infinite}
  @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
- #msg{min-height:3em;margin:14px 0}
+ #msg{min-height:3em;margin:14px 0 4px}
+ .gate{min-height:1.6em;margin:0 0 12px;opacity:.7}
 </style>
 </head>
 <body>
@@ -46,7 +47,8 @@
     </div>
     <div id="arena"></div>
     <p id="msg"></p>
-    <button class="btn" id="quit">I got rage baited and let me leave please</button>
+    <p class="gate" id="gate"></p>
+    <button class="btn" id="quit" hidden>I got rage baited and let me leave please</button>
   </section>
 
   <section id="result" hidden>
@@ -62,6 +64,9 @@
 
 <script src="common.js"></script>
 <script>
+const MIN_SECONDS=71;     /* 1 min 11 s before the exit unlocks */
+const RAGE_SCALE=0.25;    /* smaller = rage meter fills slower */
+
 const $=id=>document.getElementById(id);
 let N=parseInt(new URLSearchParams(location.search).get('level'),10);
 if(!(N>=1&&N<=10))N=1;
@@ -77,26 +82,27 @@ const clock=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
 const say=t=>{$('msg').textContent=t};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function bump(n){
-  rage=Math.min(100,rage+n);
+  rage=Math.min(100,rage+n*RAGE_SCALE);
   $('fill').style.width=rage+'%';
   $('pct').textContent=Math.round(rage)+'%';
   $('arena').classList.toggle('max',rage>=100);
 }
+const mkBtn=t=>{const b=document.createElement('button');b.className='btn tbtn';b.textContent=t;$('arena').appendChild(b);return b};
+const place=el=>{
+  const a=$('arena');
+  el.style.left=Math.random()*(a.clientWidth-el.offsetWidth)+'px';
+  el.style.top=Math.random()*(a.clientHeight-el.offsetHeight)+'px';
+};
 
-/* ---------- Level 1: The Shy Button (infinite) ---------- */
+/* ---------- Level 1: The Shy Button ---------- */
 function level1(){
   const arena=$('arena');
   const taunts=['Wow, so close. Not.','Too slow!','Did you blink?','Nope.','Almost. Not really.','Try harder.'];
   let last=0,wins=0;const decoys=[];
-  const mk=()=>{const b=document.createElement('button');b.className='btn tbtn';b.textContent='Click me to win';arena.appendChild(b);return b};
-  const place=el=>{
-    el.style.left=Math.random()*(arena.clientWidth-el.offsetWidth)+'px';
-    el.style.top=Math.random()*(arena.clientHeight-el.offsetHeight)+'px';
-  };
-  const real=mk();place(real);
+  const real=mkBtn('Click me to win');place(real);
   say('Click the button. Easy.');
   function addDecoy(){
-    const d=mk();place(d);
+    const d=mkBtn('Click me to win');place(d);
     d.onclick=()=>{bump(5);say('Fake! That one was a decoy.');place(d)};
     decoys.push(d);
   }
@@ -125,8 +131,170 @@ function level1(){
   return()=>{arena.removeEventListener('pointermove',near);arena.removeEventListener('pointerdown',near)};
 }
 
-/* Add new levels here: games[2]=level2; etc. */
-const games={1:level1};
+/* ---------- Level 2: The Flag That Hates You ---------- */
+function level2(){
+  let need=2,hops=0,score=0;
+  const taunts=['Moved. Sorry, not sorry.','Again? Really?','It saw you coming.','Nope, over here.'];
+  const f=mkBtn('🚩');
+  f.style.fontSize='2.2rem';f.style.padding='6px 12px';
+  place(f);
+  say('Just touch the flag.');
+  f.onclick=()=>{
+    hops++;
+    if(hops<need){bump(4);say(pick(taunts)+' ('+hops+'/'+need+')')}
+    else{
+      score++;need++;hops=0;bump(2);
+      say('Okay fine, you earned it. Flags reached: '+score+'. The next one needs '+need+' touches.');
+      f.style.fontSize=Math.max(1.1,2.2-score*0.15)+'rem';
+    }
+    place(f);
+  };
+  return()=>{};
+}
+
+/* ---------- Level 3: Loading Bar from Hell ---------- */
+function level3(){
+  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 8%"><div style="width:100%;height:26px;border-radius:14px;background:rgba(255,255,255,.15);overflow:hidden"><div id="lfill" style="height:100%;width:0;background:var(--pink)"></div></div><button class="btn alt" id="llab">Loading...</button></div>';
+  const fill=$('lfill'),lab=$('llab');
+  let p=0,loads=0,rate=1.6,glitches=2+Math.floor(Math.random()*2);
+  lab.onclick=()=>{p+=2.5};
+  say('Please wait. (Poking the loading text helps.)');
+  const t=setInterval(()=>{
+    p+=rate;
+    if(p>=99&&glitches>0){
+      glitches--;p=30+Math.random()*30;bump(5);
+      say(pick(['Stuck at 99%... restarting for performance.','Rate your experience while you wait!','Almost there. Almost.','Error 0: everything is fine.']));
+    }else if(p>=100){
+      loads++;p=0;glitches=2+Math.floor(Math.random()*2);rate=Math.max(.6,rate-.2);bump(3);
+      say('Loaded! ('+loads+') Now loading the next thing...');
+    }
+    fill.style.width=Math.min(p,100)+'%';
+    lab.textContent='Loading... '+Math.floor(Math.min(p,99.9))+'%';
+  },120);
+  return()=>clearInterval(t);
+}
+
+/* ---------- Level 4: Liar Signs ---------- */
+function level4(){
+  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:12px"><div id="sign" style="padding:14px 22px;border-radius:12px;font-size:1.3rem;font-weight:800;border:4px solid"></div><div id="doors" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"></div></div>';
+  const names=['Left','Middle','Right'],sign=$('sign'),doors=$('doors');
+  let correct=0,streak=0;
+  function round(){
+    const pointsTo=Math.floor(Math.random()*3),truthful=Math.random()<0.3;
+    correct=truthful?pointsTo:(pointsTo+1+Math.floor(Math.random()*2))%3;
+    const col=truthful?'#4cc9f0':'#ff5a5f';
+    sign.textContent='Go '+names[pointsTo]+'!';
+    sign.style.borderColor=col;sign.style.color=col;
+  }
+  names.forEach((n,i)=>{
+    const b=document.createElement('button');
+    b.className='btn alt';b.textContent=n+' door';
+    b.onclick=()=>{
+      if(i===correct){streak++;bump(1);say('Safe! Streak: '+streak+'.')}
+      else{streak=0;bump(6);say('Spikes! The sign lied. Probably.')}
+      round();
+    };
+    doors.appendChild(b);
+  });
+  say('Follow the sign. What could go wrong?');
+  round();
+  return()=>{};
+}
+
+/* ---------- Level 5: Control Chaos Runner ---------- */
+function level5(){
+  const arena=$('arena');arena.innerHTML='';
+  const cv=document.createElement('canvas');
+  cv.width=arena.clientWidth;cv.height=arena.clientHeight;
+  cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';
+  arena.appendChild(cv);
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  let px=W/2,rev=false,obs=[],keyL=0,keyR=0,ptr=0,raf,spawnT=0,warned=false;
+  const t0=performance.now();let last=t0,nextFlip=t0+10000;
+  const kd=e=>{if(e.key==='ArrowLeft'||e.key==='a')keyL=1;if(e.key==='ArrowRight'||e.key==='d')keyR=1};
+  const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a')keyL=0;if(e.key==='ArrowRight'||e.key==='d')keyR=0};
+  const pd=e=>{const r=cv.getBoundingClientRect();ptr=e.clientX<r.left+r.width/2?-1:1};
+  const pu=()=>{ptr=0};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);
+  cv.addEventListener('pointerdown',pd);addEventListener('pointerup',pu);
+  say('Dodge the falling blocks. Arrow keys, or press the left and right halves.');
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    const el=(now-t0)/1000;
+    if(!warned&&now>=nextFlip-1000){warned=true;say('uh oh...');arena.style.borderColor='#ffd23f'}
+    if(now>=nextFlip){
+      rev=!rev;nextFlip+=10000;warned=false;arena.style.borderColor='';bump(3);
+      say(rev?'Controls reversed!':'Controls back to normal. Probably.');
+    }
+    const raw=(keyR-keyL)||ptr;
+    px=Math.max(16,Math.min(W-16,px+(rev?-raw:raw)*300*dt));
+    spawnT-=dt;
+    if(spawnT<=0){obs.push({x:Math.random()*(W-30)+15,y:-20});spawnT=Math.max(.35,.9-el*.008)}
+    const sp=170+el*3;
+    ctx.clearRect(0,0,W,H);
+    obs=obs.filter(o=>{
+      o.y+=sp*dt;
+      if(o.y>H+20)return false;
+      if(Math.abs(o.x-px)<28&&Math.abs(o.y-(H-30))<24){bump(6);say('Ouch! Keep going.');return false}
+      ctx.fillStyle='#ff3e9a';ctx.fillRect(o.x-13,o.y-13,26,26);
+      return true;
+    });
+    ctx.fillStyle='#4cc9f0';ctx.fillRect(px-16,H-42,32,24);
+    if(rev){ctx.fillStyle='#ffd23f';ctx.font='bold 16px sans-serif';ctx.fillText('REVERSED',10,22)}
+    raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
+  return()=>{
+    cancelAnimationFrame(raf);
+    removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',pu);
+    arena.style.borderColor='';
+  };
+}
+
+/* ---------- Level 6: Gaslight Quiz ---------- */
+function level6(){
+  const Q=[
+    ['What is 2 + 2?',['3','4','5'],1],
+    ['Which planet is closest to the Sun?',['Mercury','Venus','Mars'],0],
+    ['How many days are in a week?',['5','7','10'],1],
+    ['What color do you get mixing blue and yellow?',['Green','Purple','Orange'],0],
+    ['Which animal says "meow"?',['Dog','Cat','Cow'],1],
+    ['How many legs does a spider have?',['6','8','10'],1],
+    ['What is the capital of France?',['Paris','Rome','Madrid'],0],
+    ['What do bees make?',['Milk','Honey','Silk'],1],
+    ['Which is the largest ocean?',['Atlantic','Indian','Pacific'],2],
+    ['How many minutes are in an hour?',['50','60','100'],1],
+    ['What is frozen water called?',['Steam','Ice','Fog'],1],
+    ['Which shape has three sides?',['Square','Circle','Triangle'],2]
+  ];
+  const arena=$('arena');
+  arena.innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:12px"><div id="q" style="font-size:1.3rem;font-weight:800"></div><div id="opts" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"></div></div>';
+  const timers=[];let locked=false,score=0;
+  function ask(){
+    locked=false;
+    const [q,opts,ans]=pick(Q);
+    $('q').textContent=q;$('opts').innerHTML='';
+    opts.forEach((o,i)=>{
+      const b=document.createElement('button');
+      b.className='btn alt';b.textContent=o;
+      b.onclick=()=>{
+        if(locked)return;locked=true;
+        if(i===ans&&Math.random()<0.45){
+          bump(6);say('Hmm... Wrong!');
+          timers.push(setTimeout(()=>{say('Just kidding, that was correct.');score++;timers.push(setTimeout(ask,1500))},1800));
+        }else if(i===ans){score++;say('Correct! ('+score+')');timers.push(setTimeout(ask,1200))}
+        else{bump(3);say('Wrong!');timers.push(setTimeout(ask,1300))}
+      };
+      $('opts').appendChild(b);
+    });
+  }
+  say('Easy questions. Trust the quizmaster.');
+  ask();
+  return()=>timers.forEach(clearTimeout);
+}
+
+/* Add new levels here: games[7]=level7; etc. */
+const games={1:level1,2:level2,3:level3,4:level4,5:level5,6:level6};
 
 /* ---------- Flow ---------- */
 $('fakeStart').onclick=()=>{};            /* does nothing, on purpose */
@@ -135,9 +303,20 @@ $('quit').onclick=end;
 $('x').onclick=()=>{if(running)end();location.href='levels.html'};
 $('again').onclick=()=>location.reload();
 
+function tick(){
+  const s=(performance.now()-start)/1000;
+  $('timer').textContent=clock(s);
+  if(s>=MIN_SECONDS){
+    $('quit').hidden=false;$('x').hidden=false;
+    $('gate').textContent='You can leave now.';
+  }else{
+    $('gate').textContent='Exit unlocks in '+Math.ceil(MIN_SECONDS-s)+'s';
+  }
+}
 function begin(){
   running=true;start=performance.now();
-  timer=setInterval(()=>{$('timer').textContent=clock((performance.now()-start)/1000)},100);
+  $('quit').hidden=true;$('x').hidden=true;
+  timer=setInterval(tick,100);tick();
   if(games[N])stopLevel=games[N]();
   else $('arena').innerHTML='<p style="padding:40px">This level is still being built. Check back soon.</p>';
 }
@@ -146,6 +325,7 @@ function end(){
   running=false;clearInterval(timer);
   if(stopLevel)stopLevel();
   const s=(performance.now()-start)/1000,built=!!games[N],isNew=built&&saveBest(N,s);
+  $('x').hidden=false;
   $('game').hidden=true;$('result').hidden=false;
   $('survived').textContent=built?fmt(s):'This level has no game yet.';
   $('recordLine').textContent=!built?'':isNew?'New best for this level!':'Best: '+fmt(getBest(N));
