@@ -4,117 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rage Bait</title>
+<link rel="stylesheet" href="style.css">
 <style>
-  :root { --bg:#1a1033; --panel:#251848; --ink:#f5f0ff; --hot:#ff3d81; --ok:#3ddc97; --warn:#ffd23f; }
-  * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
-         font-family:"Trebuchet MS","Segoe UI",sans-serif;
-         display:flex; flex-direction:column; align-items:center; }
-  header { width:min(94vw,640px); padding:18px 0 10px; display:flex;
-           justify-content:space-between; align-items:center; gap:12px; }
-  h1 { font-size:1.3rem; margin:0; }
-  .meter { width:120px; height:10px; border-radius:6px; background:#352159; overflow:hidden; }
-  #fill { height:100%; width:0; background:var(--hot); transition:width .3s; }
-  #stage { position:relative; width:min(94vw,640px); height:min(58vh,400px);
-           background:var(--panel); border-radius:16px; overflow:hidden; touch-action:manipulation; }
-  #msg { width:min(94vw,640px); min-height:3.2em; padding:14px 0; text-align:center; }
-  button { font:inherit; cursor:pointer; border:0; border-radius:10px; padding:12px 18px;
-           background:var(--hot); color:#fff; font-weight:700; }
-  button:focus-visible { outline:3px solid var(--warn); outline-offset:2px; }
-  .abs { position:absolute; }
-  .flag { background:none; font-size:2.2rem; padding:4px; }
-  .track { position:absolute; left:10%; right:10%; top:45%; height:22px; background:#352159; border-radius:12px; overflow:hidden; }
-  #bar { height:100%; width:0; background:var(--ok); }
-  .label { position:absolute; left:0; right:0; top:58%; text-align:center; background:none; color:var(--ink); font-weight:400; }
-  #next { display:none; margin-bottom:24px; background:var(--ok); color:#12301f; }
+ .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;background:radial-gradient(circle at 50% 0,#3a1670,var(--bg) 70%)}
+ .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;animation:drift 12s ease-in-out infinite alternate}
+ .b1{width:320px;height:320px;background:var(--pink);left:-80px;top:10%}
+ .b2{width:360px;height:360px;background:var(--blue);right:-100px;bottom:5%;animation-delay:-6s}
+ @keyframes drift{to{transform:translate(60px,-40px) scale(1.2)}}
+ .logo{position:relative;margin:0;font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(4rem,18vw,10rem);line-height:.9;letter-spacing:.02em;text-shadow:4px 4px 0 var(--pink),8px 8px 0 var(--blue)}
+ .logo span{display:block;transform:rotate(-3deg)}
+ .logo span+span{transform:rotate(2deg)}
+ .tag{position:relative;max-width:30ch;font-size:1.2rem;margin:28px 0 12px}
+ .stage{position:relative;width:min(90vw,420px);height:130px}
+ .fake{position:absolute;left:35%;top:40px;transition:left .2s,top .2s}
+ .hint{position:relative;opacity:.75;margin-top:18px}
+ .info{max-width:720px;margin:0 auto;padding:90px 24px}
+ .info h2{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(1.8rem,6vw,3rem);margin:0 0 36px;line-height:1.1}
+ .info h2:nth-child(1){color:var(--pink)}
+ .info h2:nth-child(2){color:var(--blue)}
+ .info h2:nth-child(3){color:var(--sun)}
+ .cta{text-align:center;padding:40px 24px 140px}
+ .big{font-size:1.5rem;padding:20px 48px}
 </style>
 </head>
 <body>
-<header><h1 id="title"></h1><div class="meter" title="Rage meter"><div id="fill"></div></div></header>
-<div id="stage"></div>
-<div id="msg" aria-live="polite"></div>
-<button id="next">Next level</button>
+<section class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <h1 class="logo"><span>RAGE</span><span>BAIT</span></h1>
+  <p class="tag">Ten levels of games that look easy and absolutely are not.</p>
+  <div class="stage" id="stage"><button class="btn fake" id="fake">Press to start</button></div>
+  <p class="hint">Scroll down. The real button is waiting.</p>
+</section>
+
+<section class="info">
+  <h2>Ten levels. Every one cheats.</h2>
+  <h2>Your best survival time is saved for each level.</h2>
+  <h2>Quit whenever you like. Just admit you got baited.</h2>
+</section>
+
+<section class="cta"><a class="btn big" href="levels.html">Start playing</a></section>
 
 <script>
-const stage = document.getElementById('stage'), msg = document.getElementById('msg'),
-      title = document.getElementById('title'), fill = document.getElementById('fill'),
-      nextBtn = document.getElementById('next');
-let lvl = 0, rage = 0, cleanup = null;
-
-const say = t => msg.textContent = t;
-const bump = n => { rage = Math.min(100, rage + n); fill.style.width = rage + '%'; };
-const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-
-function mk(text, cls = '') {
-  const b = document.createElement('button');
-  b.textContent = text; b.className = 'abs ' + cls;
-  stage.appendChild(b); return b;
+const stage=document.getElementById('stage'),fake=document.getElementById('fake');
+const lines=['Not this one','Too slow','Scroll down','Nice try','Wrong button'];
+function jump(){
+  fake.textContent=lines[Math.floor(Math.random()*lines.length)];
+  fake.style.left=Math.random()*(stage.clientWidth-fake.offsetWidth)+'px';
+  fake.style.top=Math.random()*(stage.clientHeight-fake.offsetHeight)+'px';
 }
-function place(el) {
-  el.style.left = Math.random() * (stage.clientWidth - el.offsetWidth) + 'px';
-  el.style.top = Math.random() * (stage.clientHeight - el.offsetHeight) + 'px';
-}
-
-const levels = [
-  { name: '1. The Shy Button', run(win) {
-    let dodges = 0;
-    const b = mk('Click me to win'); place(b);
-    const taunts = ['Wow, so close. Not.', 'Too slow!', 'Did you blink?', 'Nope.', 'Almost. Not really.', 'Try harder.'];
-    const move = e => {
-      if (dodges >= 7) return;
-      const r = b.getBoundingClientRect();
-      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-      if (d < 90) { dodges++; bump(6); say(pick(taunts)); place(b);
-        if (dodges >= 7) say('Okay, okay. It\'s tired now.'); }
-    };
-    stage.addEventListener('pointermove', move);
-    stage.addEventListener('pointerdown', move);
-    b.onclick = win;
-    cleanup = () => { stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerdown', move); };
-  }},
-
-  { name: '2. The Flag That Hates You', run(win) {
-    let hops = 0;
-    const f = mk('🚩', 'flag'); place(f);
-    say('Just touch the flag.');
-    f.onclick = () => {
-      if (hops < 2) { hops++; bump(10); say(['Moved. Sorry, not sorry.', 'Again? Really?'][hops - 1]); place(f); }
-      else { say('Okay fine, you earned it.'); win(); }
-    };
-  }},
-
-  { name: '3. 99% Loading', run(win) {
-    let p = 0, resets = 0;
-    const track = document.createElement('div'); track.className = 'track';
-    track.innerHTML = '<div id="bar"></div>'; stage.appendChild(track);
-    const label = document.createElement('button'); label.className = 'label';
-    label.textContent = 'Loading...'; stage.appendChild(label);
-    label.onclick = () => { p += 2; };
-    const bar = track.firstChild;
-    const t = setInterval(() => {
-      p += 1.5;
-      if (p >= 99 && resets < 2) { resets++; p = 40; bump(12); say(['Stuck at 99%... restarting for performance.', 'Rate your experience while you wait!'][resets - 1]); }
-      if (p >= 100) { p = 100; clearInterval(t); win(); }
-      bar.style.width = p + '%';
-    }, 120);
-    say('Please wait. (Or poke the loading text.)');
-    cleanup = () => clearInterval(t);
-  }}
-];
-
-function load() {
-  if (cleanup) cleanup(); cleanup = null;
-  stage.innerHTML = ''; nextBtn.style.display = 'none'; say('');
-  const L = levels[lvl]; title.textContent = L.name;
-  L.run(() => {
-    if (cleanup) cleanup();
-    if (!say.done) say(lvl === levels.length - 1 ? 'Cleared! More levels coming soon.' : msg.textContent + ' Level cleared!');
-    nextBtn.textContent = lvl === levels.length - 1 ? 'Play again' : 'Next level';
-    nextBtn.style.display = 'block';
-  });
-}
-nextBtn.onclick = () => { lvl = (lvl + 1) % levels.length; if (lvl === 0) { rage = 0; fill.style.width = '0'; } load(); };
-load();
+document.addEventListener('pointermove',e=>{
+  const r=fake.getBoundingClientRect();
+  if(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<80)jump();
+});
+fake.onclick=()=>{fake.textContent='Scroll down!'};
 </script>
 </body>
 </html>
