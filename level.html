@@ -161,10 +161,21 @@ function level6(){
 }
 /* 7: Do Not Click. Every instruction is bait. Watch the rule, then break it. */
 function level7(){
- makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px"><div id="rule" style="font-size:1.35rem;font-weight:900">DO NOT CLICK THE BUTTON</div><button id="bait" class="btn">DO NOT CLICK</button><div id="count">Rule changes in 5...</div></div>');
- const btn=$('bait'),rule=$('rule'),count=$('count');let round=0,remaining=5,interval=setInterval(()=>{remaining--;count.textContent='Rule changes in '+remaining+'...';if(remaining<=0){round++;remaining=5;const modes=['CLICK ONLY WHEN THE BUTTON IS BLUE','DO NOT CLICK THE BUTTON','CLICK THE BUTTON TWICE','IGNORE THE TEXT. CLICK ONCE','CLICK WHEN THE BUTTON SAYS WAIT'];rule.textContent=modes[round%modes.length];btn.textContent=pick(['CLICK','WAIT','NOT NOW','ABSOLUTELY NOT']);btn.style.background=pick(['var(--pink)','var(--blue)','var(--sun)']);count.textContent='Rule '+(round+1)+' | decide quickly';}},1000);
- btn.onclick=()=>{bump(2);runScore++;say(pick(['You followed the instruction. Suspicious.','You disobeyed. Also suspicious.','The button has no legal obligation to explain itself.','That counted. We will not tell you what counted.']))};
- say('Read the instruction. Then question why it exists.');return()=>clearInterval(interval);
+ makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px"><div id="rule" style="font-size:clamp(1.1rem,4vw,1.4rem);font-weight:900">DO NOT CLICK THE BUTTON</div><button id="bait" class="btn">WAIT</button><div id="count">Rule changes in 5...</div><div id="streak">Correct instructions: 0</div></div>');
+ const btn=$('bait'),rule=$('rule'),count=$('count'),streakEl=$('streak');
+ const modes=[
+  {text:'CLICK ONLY WHEN THE BUTTON IS BLUE',kind:'blue'},
+  {text:'DO NOT CLICK THE BUTTON',kind:'never'},
+  {text:'CLICK THE BUTTON TWICE',kind:'twice'},
+  {text:'IGNORE THE TEXT. CLICK ONCE',kind:'once'},
+  {text:'CLICK WHEN THE BUTTON SAYS WAIT',kind:'wait'}
+ ];
+ let round=0,remaining=5,clicks=0,score=0,isBlue=false,interval;
+ function setRound(){const m=modes[round%modes.length];rule.textContent=m.text;clicks=0;isBlue=Math.random()<.5;btn.textContent=pick(['WAIT','GO','NOT YET','CLICK?']);btn.style.background=isBlue?'var(--blue)':'var(--pink)';btn.style.color=isBlue?'#06222e':'#fff';count.textContent='Rule changes in 5...';}
+ function judge(){const kind=modes[round%modes.length].kind;let result=false,done=true;if(kind==='blue')result=isBlue;else if(kind==='never')result=false;else if(kind==='twice'){clicks++;done=clicks>=2;result=done}else if(kind==='once')result=true;else if(kind==='wait')result=btn.textContent==='WAIT';if(!done){say('One click registered. The instruction demands another.');return}if(result){score++;runScore++;bump(.5);say(pick(['Correct. The rules are temporarily impressed.','You obeyed correctly. How suspicious.','Point scored. The button is taking notes.']))}else{bump(5);say(pick(['Wrong move. The instruction lawyer is here.','Incorrect. The button denies everything.','Baited. The rules have changed their story.']))}streakEl.textContent='Correct instructions: '+score;}
+ btn.onclick=judge;
+ interval=setInterval(()=>{remaining--;count.textContent='Rule changes in '+remaining+'...';if(remaining<=0){round++;remaining=5;setRound();say('NEW RULE. Read it before doing something regrettable.')}},1000);
+ setRound();say('Each instruction has a different condition. Read carefully. Then distrust it.');return()=>clearInterval(interval);
 }
 /* 8: The Pixel Gauntlet. Guide the dot through gates; gaps shift. */
 function level8(){
