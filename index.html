@@ -3,60 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rage Bait</title>
+<meta name="theme-color" content="#140a24">
+<title>Ragebait-Ultra</title>
 <link rel="stylesheet" href="style.css">
 <style>
- .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;background:radial-gradient(circle at 50% 0,#3a1670,var(--bg) 70%)}
- .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;animation:drift 12s ease-in-out infinite alternate}
- .b1{width:320px;height:320px;background:var(--pink);left:-80px;top:10%}
- .b2{width:360px;height:360px;background:var(--blue);right:-100px;bottom:5%;animation-delay:-6s}
- @keyframes drift{to{transform:translate(60px,-40px) scale(1.2)}}
- .logo{position:relative;margin:0;font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(4rem,18vw,10rem);line-height:.9;letter-spacing:.02em;text-shadow:4px 4px 0 var(--pink),8px 8px 0 var(--blue)}
- .logo span{display:block;transform:rotate(-3deg)}
- .logo span+span{transform:rotate(2deg)}
- .tag{position:relative;max-width:30ch;font-size:1.2rem;margin:28px 0 12px}
- .stage{position:relative;width:min(90vw,420px);height:130px}
- .fake{position:absolute;left:35%;top:40px;transition:left .2s,top .2s}
- .hint{position:relative;opacity:.75;margin-top:18px}
- .info{max-width:720px;margin:0 auto;padding:90px 24px}
- .info h2{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(1.8rem,6vw,3rem);margin:0 0 36px;line-height:1.1}
- .info h2:nth-child(1){color:var(--pink)}
- .info h2:nth-child(2){color:var(--blue)}
- .info h2:nth-child(3){color:var(--sun)}
- .cta{text-align:center;padding:40px 24px 140px}
- .big{font-size:1.5rem;padding:20px 48px}
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;background:radial-gradient(circle at 50% 0,#3a1670,var(--bg) 70%)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.42;animation:drift 12s ease-in-out infinite alternate;pointer-events:none}
+.b1{width:320px;height:320px;background:var(--pink);left:-80px;top:10%}.b2{width:360px;height:360px;background:var(--blue);right:-100px;bottom:5%;animation-delay:-6s}
+@keyframes drift{to{transform:translate(60px,-40px) scale(1.2)}}
+.logo{position:relative;margin:0;font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(4rem,18vw,10rem);line-height:.9;letter-spacing:.02em;text-shadow:4px 4px 0 var(--pink),8px 8px 0 var(--blue)}
+.logo span{display:block;transform:rotate(-3deg)}.logo span+span{transform:rotate(2deg)}
+.tag{position:relative;max-width:34ch;font-size:clamp(1rem,3vw,1.25rem);margin:28px 0 12px}
+.stage{position:relative;width:min(90vw,420px);height:130px}.fake{position:absolute;left:35%;top:40px;transition:left .2s,top .2s}
+.hint{position:relative;opacity:.78;margin-top:18px}
+.info{max-width:850px;margin:0 auto;padding:90px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.info article{padding:22px;border:1px solid #ffffff24;border-radius:18px;background:#ffffff08}
+.info h2{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:1.65rem;margin:0 0 10px}
+.info article:nth-child(1) h2{color:var(--pink)}.info article:nth-child(2) h2{color:var(--blue)}.info article:nth-child(3) h2{color:var(--sun)}
+.info p{margin:0;opacity:.82}.cta{text-align:center;padding:40px 24px 120px}.big{font-size:1.4rem;padding:20px 48px}
+@media(prefers-reduced-motion:reduce){.blob{animation:none}}
 </style>
 </head>
 <body>
 <section class="hero">
-  <div class="blob b1"></div><div class="blob b2"></div>
-  <h1 class="logo"><span>RAGE</span><span>BAIT</span></h1>
-  <p class="tag">Ten levels of games that look easy and absolutely are not.</p>
-  <div class="stage" id="stage"><button class="btn fake" id="fake">Press to start</button></div>
-  <p class="hint">Scroll down. The real button is waiting.</p>
+<div class="blob b1"></div><div class="blob b2"></div>
+<h1 class="logo"><span>RAGE</span><span>BAIT</span></h1>
+<p class="tag">10 levels. 10 different ways to question your decisions. Absolutely no trustworthy buttons.</p>
+<div class="stage" id="stage"><button class="btn fake" id="fake">Press to start</button></div>
+<p class="hint">Scroll down. The real button is waiting. Allegedly.</p>
 </section>
-
 <section class="info">
-  <h2>Ten levels. Every one cheats.</h2>
-  <h2>Your best survival time is saved for each level.</h2>
-  <h2>Quit whenever you like. Just admit you got baited.</h2>
+<article><h2>Ten kinds of chaos</h2><p>Chasing buttons, lying signs, suspicious quizzes and a final boss with an attitude.</p></article>
+<article><h2>Your records</h2><p>Your best survival time for each level is saved locally on this device.</p></article>
+<article><h2>Built to bait</h2><p>Some things are bugs. Some things are deliberate. We are not telling you which.</p></article>
 </section>
-
-<section class="cta"><a class="btn big" href="levels.html">Start playing</a></section>
-
+<section class="cta"><a class="btn big" href="levels.html">ENTER THE CHAOS</a></section>
 <script>
-const stage=document.getElementById('stage'),fake=document.getElementById('fake');
-const lines=['Not this one','Too slow','Scroll down','Nice try','Wrong button'];
-function jump(){
-  fake.textContent=lines[Math.floor(Math.random()*lines.length)];
-  fake.style.left=Math.random()*(stage.clientWidth-fake.offsetWidth)+'px';
-  fake.style.top=Math.random()*(stage.clientHeight-fake.offsetHeight)+'px';
-}
-document.addEventListener('pointermove',e=>{
-  const r=fake.getBoundingClientRect();
-  if(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<80)jump();
-});
-fake.onclick=()=>{fake.textContent='Scroll down!'};
+const stage=document.getElementById('stage'),fake=document.getElementById('fake'),lines=['Not this one','Too slow','Scroll down','Nice try','Wrong button','Have you tried reading?'];
+function jump(){fake.textContent=lines[Math.floor(Math.random()*lines.length)];fake.style.left=Math.random()*Math.max(0,stage.clientWidth-fake.offsetWidth)+'px';fake.style.top=Math.random()*Math.max(0,stage.clientHeight-fake.offsetHeight)+'px'}
+document.addEventListener('pointermove',e=>{const r=fake.getBoundingClientRect();if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<85)jump()});
+fake.onclick=()=>{fake.textContent='Still not the real button.';jump()};
 </script>
 </body>
 </html>
