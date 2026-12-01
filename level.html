@@ -291,44 +291,44 @@ function level5(){
   };
 }
 
-/* ---------- Level 6: Gaslight Quiz ---------- */
+/* ---------- Level 6: Gaslight Quiz (type the answer) ---------- */
 function level6(){
   const Q=[
-    ['What is 2 + 2?',['3','4','5'],1],
-    ['Which planet is closest to the Sun?',['Mercury','Venus','Mars'],0],
-    ['How many days are in a week?',['5','7','10'],1],
-    ['What color do you get mixing blue and yellow?',['Green','Purple','Orange'],0],
-    ['Which animal says "meow"?',['Dog','Cat','Cow'],1],
-    ['How many legs does a spider have?',['6','8','10'],1],
-    ['What is the capital of France?',['Paris','Rome','Madrid'],0],
-    ['What do bees make?',['Milk','Honey','Silk'],1],
-    ['Which is the largest ocean?',['Atlantic','Indian','Pacific'],2],
-    ['How many minutes are in an hour?',['50','60','100'],1],
-    ['What is frozen water called?',['Steam','Ice','Fog'],1],
-    ['Which shape has three sides?',['Square','Circle','Triangle'],2]
+    ['What is 2 + 2?',['4','four']],
+    ['Which planet is closest to the Sun?',['mercury']],
+    ['How many days are in a week?',['7','seven']],
+    ['What color do you get mixing blue and yellow?',['green']],
+    ['Which animal says "meow"?',['cat']],
+    ['How many legs does a spider have?',['8','eight']],
+    ['What is the capital of France?',['paris']],
+    ['What do bees make?',['honey']],
+    ['Which is the largest ocean?',['pacific','pacific ocean','the pacific']],
+    ['How many minutes are in an hour?',['60','sixty']],
+    ['What is frozen water called?',['ice']],
+    ['Which shape has three sides?',['triangle']]
   ];
-  const arena=$('arena');
-  arena.innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:12px"><div id="q" style="font-size:1.3rem;font-weight:800"></div><div id="opts" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"></div></div>';
-  const timers=[];let locked=false,score=0;
+  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px"><div id="q" style="font-size:1.3rem;font-weight:800"></div><input id="ans" type="text" autocomplete="off" placeholder="Type your answer" style="padding:12px 16px;font-size:1.1rem;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:var(--ink);width:min(80%,320px);text-align:center"><button class="btn alt" id="send">Answer</button></div>';
+  const inp=$('ans'),timers=[];
+  let locked=false,score=0,cur=null;
   function ask(){
-    locked=false;
-    const [q,opts,ans]=pick(Q);
-    $('q').textContent=q;$('opts').innerHTML='';
-    opts.forEach((o,i)=>{
-      const b=document.createElement('button');
-      b.className='btn alt';b.textContent=o;
-      b.onclick=()=>{
-        if(locked)return;locked=true;
-        if(i===ans&&Math.random()<0.45){
-          bump(6);say('Hmm... Wrong!');
-          timers.push(setTimeout(()=>{say('Just kidding, that was correct.');score++;timers.push(setTimeout(ask,1500))},1800));
-        }else if(i===ans){score++;say('Correct! ('+score+')');timers.push(setTimeout(ask,1200))}
-        else{bump(3);say('Wrong!');timers.push(setTimeout(ask,1300))}
-      };
-      $('opts').appendChild(b);
-    });
+    locked=false;cur=pick(Q);
+    $('q').textContent=cur[0];inp.value='';inp.disabled=false;inp.focus();
   }
-  say('Easy questions. Trust the quizmaster.');
+  function submit(){
+    if(locked)return;
+    const v=inp.value.trim().toLowerCase();
+    if(!v)return;
+    locked=true;inp.disabled=true;
+    const ok=cur[1].includes(v);
+    if(ok&&Math.random()<0.45){
+      bump(6);say('Hmm... Wrong!');
+      timers.push(setTimeout(()=>{say('Just kidding, that was correct.');score++;timers.push(setTimeout(ask,1500))},1800));
+    }else if(ok){score++;say('Correct! ('+score+')');timers.push(setTimeout(ask,1200))}
+    else{bump(3);say('Wrong!');timers.push(setTimeout(ask,1300))}
+  }
+  $('send').onclick=submit;
+  inp.onkeydown=e=>{if(e.key==='Enter')submit()};
+  say('Easy questions. Type your answer and press Enter.');
   ask();
   return()=>timers.forEach(clearTimeout);
 }
