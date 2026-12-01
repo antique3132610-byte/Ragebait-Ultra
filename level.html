@@ -131,54 +131,87 @@ function level1(){
   return()=>{arena.removeEventListener('pointermove',near);arena.removeEventListener('pointerdown',near)};
 }
 
-/* ---------- Level 2: The Flag That Hates You ---------- */
+/* ---------- Level 2: The Flag That Hates You (drag it) ---------- */
 function level2(){
-  let need=2,hops=0,score=0;
-  const taunts=['Moved. Sorry, not sorry.','Again? Really?','It saw you coming.','Nope, over here.'];
-  const f=mkBtn('🚩');
-  f.style.fontSize='2.2rem';f.style.padding='6px 12px';
-  place(f);
-  say('Just touch the flag.');
-  f.onclick=()=>{
-    hops++;
-    if(hops<need){bump(4);say(pick(taunts)+' ('+hops+'/'+need+')')}
-    else{
-      score++;need++;hops=0;bump(2);
-      say('Okay fine, you earned it. Flags reached: '+score+'. The next one needs '+need+' touches.');
-      f.style.fontSize=Math.max(1.1,2.2-score*0.15)+'rem';
+  const arena=$('arena');arena.innerHTML='';
+  const goal=document.createElement('div');
+  goal.textContent='GOAL';
+  goal.style.cssText='position:absolute;width:90px;height:90px;border:3px dashed #5eead4;border-radius:16px;display:grid;place-items:center;color:#5eead4;font-weight:800';
+  const flag=document.createElement('div');
+  flag.textContent='🚩';
+  flag.style.cssText='position:absolute;font-size:2.4rem;cursor:grab;touch-action:none;user-select:none;line-height:1;padding:6px';
+  arena.appendChild(goal);arena.appendChild(flag);
+  const taunts=['It slipped out of your hand!','Too greasy.','So close. It disagreed.','The flag has other plans.'];
+  let need=2,slips=0,score=0,drag=false,gx=0,gy=0,sx=0,sy=0;
+  const cx=()=>parseFloat(flag.style.left)+flag.offsetWidth/2;
+  const cy=()=>parseFloat(flag.style.top)+flag.offsetHeight/2;
+  const dist=()=>Math.hypot(cx()-(gx+45),cy()-(gy+45));
+  function setup(){
+    const W=arena.clientWidth,H=arena.clientHeight;
+    gx=W*0.6+Math.random()*(W*0.4-100);gy=Math.random()*(H-90);
+    sx=10+Math.random()*(W*0.25);sy=Math.random()*(H-flag.offsetHeight);
+    goal.style.left=gx+'px';goal.style.top=gy+'px';
+    flag.style.left=sx+'px';flag.style.top=sy+'px';
+  }
+  setup();
+  say('Drag the flag into the goal.');
+  flag.onpointerdown=e=>{drag=true;flag.setPointerCapture(e.pointerId);flag.style.cursor='grabbing'};
+  flag.onpointermove=e=>{
+    if(!drag)return;
+    const r=arena.getBoundingClientRect();
+    flag.style.left=Math.max(0,Math.min(arena.clientWidth-flag.offsetWidth,e.clientX-r.left-flag.offsetWidth/2))+'px';
+    flag.style.top=Math.max(0,Math.min(arena.clientHeight-flag.offsetHeight,e.clientY-r.top-flag.offsetHeight/2))+'px';
+    if(dist()<55&&slips<need){
+      slips++;drag=false;bump(5);
+      say(pick(taunts)+' ('+slips+'/'+need+')');
+      flag.style.left=sx+'px';flag.style.top=sy+'px';
     }
-    place(f);
   };
+  const drop=()=>{
+    if(!drag)return;
+    drag=false;flag.style.cursor='grab';
+    if(dist()<55&&slips>=need){
+      score++;need++;slips=0;bump(2);
+      say('Okay fine, you earned it. Flags delivered: '+score+'. The next one slips '+need+' times.');
+      flag.style.fontSize=Math.max(1.2,2.4-score*0.2)+'rem';
+      setup();
+    }
+  };
+  flag.onpointerup=drop;flag.onpointercancel=drop;
   return()=>{};
 }
 
-/* ---------- Level 3: Loading Bar from Hell ---------- */
+/* ---------- Level 3: Loading Bar from Hell (spam click) ---------- */
 function level3(){
-  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 8%"><div style="width:100%;height:26px;border-radius:14px;background:rgba(255,255,255,.15);overflow:hidden"><div id="lfill" style="height:100%;width:0;background:var(--pink)"></div></div><button class="btn alt" id="llab">Loading...</button></div>';
-  const fill=$('lfill'),lab=$('llab');
-  let p=0,loads=0,rate=1.6,glitches=2+Math.floor(Math.random()*2);
-  lab.onclick=()=>{p+=2.5};
-  say('Please wait. (Poking the loading text helps.)');
+  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 8%"><div style="width:100%;height:26px;border-radius:14px;background:rgba(255,255,255,.15);overflow:hidden"><div id="lfill" style="height:100%;width:0;background:var(--pink)"></div></div><div id="lcps" style="font-weight:800"></div><button class="btn" id="lclick" style="font-size:1.4rem;padding:18px 36px">CLICK FAST</button></div>';
+  const fill=$('lfill'),cps=$('lcps'),btn=$('lclick');
+  let p=0,loads=0,glitches=2+Math.floor(Math.random()*2),clicks=[];
+  btn.onclick=()=>{clicks.push(performance.now())};
+  say('Loading... Keep clicking. Under 3 clicks per second and it drains.');
   const t=setInterval(()=>{
-    p+=rate;
+    const now=performance.now();
+    clicks=clicks.filter(c=>now-c<=1000);
+    const n=clicks.length;
+    if(n>=3){p+=Math.min(1.1,.55+.15*(n-3))}
+    else{p=Math.max(0,p-.3);bump(.2)}
     if(p>=99&&glitches>0){
       glitches--;p=30+Math.random()*30;bump(5);
       say(pick(['Stuck at 99%... restarting for performance.','Rate your experience while you wait!','Almost there. Almost.','Error 0: everything is fine.']));
     }else if(p>=100){
-      loads++;p=0;glitches=2+Math.floor(Math.random()*2);rate=Math.max(.6,rate-.2);bump(3);
+      loads++;p=0;glitches=2+Math.floor(Math.random()*2);bump(3);
       say('Loaded! ('+loads+') Now loading the next thing...');
     }
     fill.style.width=Math.min(p,100)+'%';
-    lab.textContent='Loading... '+Math.floor(Math.min(p,99.9))+'%';
-  },120);
+    cps.textContent='Loading '+Math.floor(Math.min(p,99.9))+'%. Clicks per second: '+n+' (need 3)';
+  },100);
   return()=>clearInterval(t);
 }
 
-/* ---------- Level 4: Liar Signs ---------- */
+/* ---------- Level 4: Liar Signs (arrow keys) ---------- */
 function level4(){
   $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:12px"><div id="sign" style="padding:14px 22px;border-radius:12px;font-size:1.3rem;font-weight:800;border:4px solid"></div><div id="doors" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"></div></div>';
-  const names=['Left','Middle','Right'],sign=$('sign'),doors=$('doors');
-  let correct=0,streak=0;
+  const names=['Left','Middle','Right'],sign=$('sign'),doors=$('doors'),els=[];
+  let correct=0,streak=0,lane=1;
   function round(){
     const pointsTo=Math.floor(Math.random()*3),truthful=Math.random()<0.3;
     correct=truthful?pointsTo:(pointsTo+1+Math.floor(Math.random()*2))%3;
@@ -186,21 +219,28 @@ function level4(){
     sign.textContent='Go '+names[pointsTo]+'!';
     sign.style.borderColor=col;sign.style.color=col;
   }
+  function paint(){els.forEach((d,i)=>{d.style.outline=i===lane?'4px solid #ffd23f':'none';d.style.transform=i===lane?'translateY(-6px)':'none'})}
+  function enter(i){
+    if(i===correct){streak++;bump(1);say('Safe! Streak: '+streak+'.')}
+    else{streak=0;bump(6);say('Spikes! The sign lied. Probably.')}
+    round();
+  }
   names.forEach((n,i)=>{
-    const b=document.createElement('button');
-    b.className='btn alt';b.textContent=n+' door';
-    b.onclick=()=>{
-      if(i===correct){streak++;bump(1);say('Safe! Streak: '+streak+'.')}
-      else{streak=0;bump(6);say('Spikes! The sign lied. Probably.')}
-      round();
-    };
-    doors.appendChild(b);
+    const d=document.createElement('div');
+    d.className='btn alt';d.textContent=n+' door';d.style.transition='transform .1s';
+    d.onclick=()=>{lane=i;paint();enter(i)};
+    doors.appendChild(d);els.push(d);
   });
-  say('Follow the sign. What could go wrong?');
-  round();
-  return()=>{};
+  const kd=e=>{
+    if(e.key==='ArrowLeft'||e.key==='a'){lane=Math.max(0,lane-1);paint();e.preventDefault()}
+    else if(e.key==='ArrowRight'||e.key==='d'){lane=Math.min(2,lane+1);paint();e.preventDefault()}
+    else if(e.key==='ArrowUp'||e.key===' '||e.key==='Enter'){enter(lane);e.preventDefault()}
+  };
+  addEventListener('keydown',kd);
+  say('Follow the sign. Left and right to pick a door, up or space to walk in.');
+  round();paint();
+  return()=>removeEventListener('keydown',kd);
 }
-
 /* ---------- Level 5: Control Chaos Runner ---------- */
 function level5(){
   const arena=$('arena');arena.innerHTML='';
