@@ -3,35 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pick your pain</title>
+<meta name="theme-color" content="#140a24">
+<title>Pick Your Pain | Ragebait-Ultra</title>
 <link rel="stylesheet" href="style.css">
 <style>
- body{background:radial-gradient(circle at 80% 0,#3a1670,var(--bg) 60%) fixed}
- header{display:flex;justify-content:space-between;align-items:center;max-width:1000px;margin:0 auto;padding:22px 24px}
- header a{color:var(--ink)}
- h1{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(2rem,7vw,3.4rem);margin:0}
- .grid{max-width:1000px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
- .card{display:block;padding:22px;border-radius:18px;text-decoration:none;color:var(--ink);border:2px solid rgba(255,255,255,.12);min-height:150px;transition:transform .12s,border-color .12s}
- .card:hover{transform:translateY(-4px);border-color:var(--pink)}
- .card h2{margin:0 0 6px;font-size:1.25rem}
- .card p{margin:0 0 14px;opacity:.85}
- .card small{display:block;opacity:.85}
- .soon{color:var(--sun)}
+body{background:radial-gradient(circle at 80% 0,#3a1670,var(--bg) 60%) fixed}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1050px;margin:0 auto;padding:24px}
+header a{color:var(--ink)}
+h1{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(2rem,7vw,3.4rem);margin:0}
+.intro{max-width:1050px;margin:0 auto;padding:0 24px 24px;opacity:.8}
+.grid{max-width:1050px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;padding:22px;border-radius:18px;text-decoration:none;color:var(--ink);border:2px solid #ffffff24;min-height:185px;transition:transform .14s,border-color .14s,box-shadow .14s;box-shadow:0 8px 22px #0003}
+.card:hover{transform:translateY(-5px) rotate(-.4deg);border-color:var(--pink);box-shadow:0 14px 30px #0005}
+.card h2{margin:0 0 7px;font-size:1.2rem}
+.card p{margin:0 0 18px;opacity:.88;flex:1}
+.card small{display:block;opacity:.85}
+.play{margin-top:12px;font-weight:900;color:var(--sun)}
+@media(max-width:520px){header{padding:18px 20px}.grid{padding-left:18px;padding-right:18px}}
 </style>
 </head>
 <body>
 <header><h1>Pick your pain</h1><a href="index.html">Home</a></header>
+<p class="intro">Ten fully playable levels. Each one has a different way to waste your confidence. Best survival times are saved on this device.</p>
 <div class="grid" id="grid"></div>
 <script src="common.js"></script>
 <script>
 const grid=document.getElementById('grid');
-LEVELS.forEach((L,i)=>{
-  const n=i+1,b=getBest(n),a=document.createElement('a');
-  a.className='card';a.href='level.html?level='+n;
-  a.style.background='linear-gradient(145deg,'+L.c[0]+','+L.c[1]+')';
-  a.innerHTML='<h2>Rage Bait Level '+n+'</h2><p>'+L.n+'</p><small>'+(b?'Best: '+fmt(b):'No record yet')+'</small>'+(L.built?'':'<small class="soon">Coming soon</small>');
-  grid.appendChild(a);
-});
+LEVELS.forEach((L,i)=>{const n=i+1,b=getBest(n),a=document.createElement('a');a.className='card';a.href='level.html?level='+n;a.style.background='linear-gradient(145deg,'+L.c[0]+','+L.c[1]+')';a.innerHTML='<h2>LEVEL '+n+' · '+L.n+'</h2><p>'+L.d+'</p><small>'+(b?'Personal best: '+fmt(b):'No survival record yet')+'</small><span class="play">PLAY LEVEL →</span>';grid.appendChild(a)});
 </script>
 </body>
 </html>
