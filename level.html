@@ -3,373 +3,206 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rage Bait</title>
+<meta name="theme-color" content="#140a24">
+<title>Ragebait-Ultra</title>
 <link rel="stylesheet" href="style.css">
 <style>
- body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 16px 30px}
- .x{position:fixed;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:var(--ink);font-size:1.3rem;cursor:pointer}
- .x:hover{background:var(--pink)}
- main{width:min(94vw,680px);text-align:center}
- h1{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(2.2rem,8vw,3.6rem);margin:0;text-shadow:3px 3px 0 var(--pink)}
- .sub{font-size:1.2rem;opacity:.85;margin:4px 0 22px}
- .best{font-size:1.2rem;margin-bottom:28px}
- .row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
- .hud{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
- #timer{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
- .meterbox{display:flex;align-items:center;gap:10px;flex:1;min-width:200px;justify-content:flex-end}
- .meter{flex:1;max-width:240px;height:14px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
- #fill{height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--pink));transition:width .25s}
- #arena{position:relative;height:min(50vh,360px);min-height:260px;border-radius:18px;background:rgba(0,0,0,.3);border:2px dashed rgba(255,255,255,.2);overflow:hidden}
- .tbtn{position:absolute;white-space:nowrap;transition:left .22s,top .22s,transform .08s,box-shadow .08s}
- #arena.max{animation:shake .35s infinite}
- @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
- #msg{min-height:3em;margin:14px 0 4px}
- .gate{min-height:1.6em;margin:0 0 12px;opacity:.7}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 16px 30px}
+.x{position:fixed;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:2px solid #ffffff66;background:#0006;color:var(--ink);font-size:1.3rem;cursor:pointer;z-index:5}
+.x:hover{background:var(--pink)}
+main{width:min(94vw,720px);text-align:center}
+h1{font-family:Impact,"Arial Black",sans-serif;font-weight:400;font-size:clamp(2.2rem,8vw,3.6rem);margin:0;text-shadow:3px 3px 0 var(--pink)}
+.sub{font-size:1.15rem;opacity:.88;margin:6px 0 20px}
+.best{font-size:1.1rem;margin:12px 0 26px}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+#timer{font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+.meterbox{display:flex;align-items:center;gap:10px;flex:1;min-width:190px;justify-content:flex-end}
+.meter{flex:1;max-width:240px;height:14px;border-radius:8px;background:#ffffff26;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--pink));transition:width .2s}
+#arena{position:relative;height:min(52vh,390px);min-height:270px;border-radius:18px;background:#0005;border:2px dashed #ffffff40;overflow:hidden;touch-action:pan-y}
+.tbtn{position:absolute;white-space:nowrap;max-width:90%;transition:left .18s,top .18s,transform .08s}
+#arena.max{animation:shake .3s infinite}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#msg{min-height:3em;margin:14px 0 4px;font-weight:700}
+.gate{min-height:1.6em;margin:0 0 12px;opacity:.75}
+#arena button:focus-visible,#arena input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.game-chip{display:inline-block;padding:5px 10px;border-radius:99px;background:#ffffff18;font-size:.85rem;margin-bottom:8px}
+@media(max-width:520px){body{padding-top:72px}.hud{justify-content:center}#timer{font-size:1.7rem}.meterbox{min-width:100%}#arena{min-height:300px}}
 </style>
 </head>
 <body>
 <button class="x" id="x" aria-label="Close and go back to levels">✕</button>
 <main>
-  <section id="lobby">
-    <h1>Rage Bait Level <span id="num"></span></h1>
-    <p class="sub" id="name"></p>
-    <p class="best">Best survived: <strong id="best"></strong></p>
-    <div class="row">
-      <button class="btn alt" id="fakeStart">Start the game</button>
-      <button class="btn" id="leaveLobby">Leave lobby</button>
-    </div>
-  </section>
-
-  <section id="game" hidden>
-    <div class="hud">
-      <span id="timer">0:00.0</span>
-      <div class="meterbox"><span>Rage</span><div class="meter"><div id="fill"></div></div><b id="pct">0%</b></div>
-    </div>
-    <div id="arena"></div>
-    <p id="msg"></p>
-    <p class="gate" id="gate"></p>
-    <button class="btn" id="quit" hidden>I got rage baited and let me leave please</button>
-  </section>
-
-  <section id="result" hidden>
-    <h1>You survived</h1>
-    <p class="sub" id="survived"></p>
-    <p class="best" id="recordLine"></p>
-    <div class="row">
-      <button class="btn" id="again">Try again</button>
-      <a class="btn alt" href="levels.html">Back to levels</a>
-    </div>
-  </section>
+<section id="lobby">
+<span class="game-chip">LEVEL <b id="num"></b> / 10</span>
+<h1 id="heading">Ragebait-Ultra</h1>
+<p class="sub" id="name"></p>
+<p class="best">Best survived: <strong id="best"></strong></p>
+<div class="row">
+<button class="btn alt" id="fakeStart">Start the game</button>
+<button class="btn" id="leaveLobby">Leave lobby</button>
+</div>
+<p class="gate">One of these buttons is lying. Obviously.</p>
+</section>
+<section id="game" hidden>
+<div class="hud">
+<span id="timer">0:00.0</span>
+<div class="meterbox"><span>Rage</span><div class="meter"><div id="fill"></div></div><b id="pct">0%</b></div>
+</div>
+<div id="arena" aria-label="Game area"></div>
+<p id="msg" aria-live="polite"></p>
+<p class="gate" id="gate"></p>
+<button class="btn" id="quit" hidden>I got rage baited and let me leave please</button>
+</section>
+<section id="result" hidden>
+<h1>You survived.</h1>
+<p class="sub" id="survived"></p>
+<p class="best" id="recordLine"></p>
+<div class="row">
+<button class="btn" id="again">Run it back</button>
+<a class="btn alt" href="levels.html">Back to levels</a>
+</div>
+</section>
 </main>
-
 <script src="common.js"></script>
 <script>
-const MIN_SECONDS=71;     /* 1 min 11 s before the exit unlocks */
-const RAGE_SCALE=0.25;    /* smaller = rage meter fills slower */
-
+const MIN_SECONDS=71;
+const RAGE_SCALE=.25;
 const $=id=>document.getElementById(id);
 let N=parseInt(new URLSearchParams(location.search).get('level'),10);
 if(!(N>=1&&N<=10))N=1;
 const L=LEVELS[N-1];
-document.title='Rage Bait Level '+N;
-document.body.style.background='radial-gradient(circle at 20% 0,'+L.c[0]+','+L.c[1]+' 75%)';
-document.body.style.backgroundAttachment='fixed';
-$('num').textContent=N;$('name').textContent=L.n;
-const b0=getBest(N);$('best').textContent=b0?fmt(b0):'No record yet';
-
-let running=false,start=0,timer=null,rage=0,stopLevel=null;
+document.title='Ragebait-Ultra | Level '+N;
+document.body.style.background='radial-gradient(circle at 20% 0,'+L.c[0]+','+L.c[1]+' 75%) fixed';
+$('num').textContent=N;$('name').textContent=L.n;$('heading').textContent=L.n;
+const oldBest=getBest(N);$('best').textContent=oldBest?fmt(oldBest):'No record yet';
+let running=false,start=0,timer=null,rage=0,stopLevel=null,runScore=0;
 const clock=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
 const say=t=>{$('msg').textContent=t};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function bump(n){
-  rage=Math.min(100,rage+n*RAGE_SCALE);
-  $('fill').style.width=rage+'%';
-  $('pct').textContent=Math.round(rage)+'%';
-  $('arena').classList.toggle('max',rage>=100);
-}
-const mkBtn=t=>{const b=document.createElement('button');b.className='btn tbtn';b.textContent=t;$('arena').appendChild(b);return b};
-const place=el=>{
-  const a=$('arena');
-  el.style.left=Math.random()*(a.clientWidth-el.offsetWidth)+'px';
-  el.style.top=Math.random()*(a.clientHeight-el.offsetHeight)+'px';
-};
-
-/* ---------- Level 1: The Shy Button ---------- */
+const rand=(a,b)=>a+Math.random()*(b-a);
+function bump(n){rage=Math.min(100,rage+n*RAGE_SCALE);$('fill').style.width=rage+'%';$('pct').textContent=Math.round(rage)+'%';$('arena').classList.toggle('max',rage>=100)}
+function mkBtn(t,cls=''){const b=document.createElement('button');b.className='btn tbtn '+cls;b.textContent=t;$('arena').appendChild(b);return b}
+function place(el){const a=$('arena');el.style.left=rand(0,Math.max(0,a.clientWidth-el.offsetWidth))+'px';el.style.top=rand(0,Math.max(0,a.clientHeight-el.offsetHeight))+'px'}
+function arenaCleanup(){ $('arena').innerHTML='';$('arena').classList.remove('max');$('arena').style.borderColor=''; }
+function makePanel(html){$('arena').innerHTML=html}
+function safeKey(e){return ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter','a','d','w','s','A','D','W','S'].includes(e.key)}
+/* 1: The Shy Button. Decoys multiply and the real target gets cheekier. */
 function level1(){
-  const arena=$('arena');
-  const taunts=['Wow, so close. Not.','Too slow!','Did you blink?','Nope.','Almost. Not really.','Try harder.'];
-  let last=0,wins=0;const decoys=[];
-  const real=mkBtn('Click me to win');place(real);
-  say('Click the button. Easy.');
-  function addDecoy(){
-    const d=mkBtn('Click me to win');place(d);
-    d.onclick=()=>{bump(5);say('Fake! That one was a decoy.');place(d)};
-    decoys.push(d);
-  }
-  real.onclick=()=>{
-    wins++;bump(8);
-    say('You win! ...just kidding ('+wins+'). Go again.');
-    if(decoys.length<8)addDecoy();
-    place(real);
-  };
-  function near(e){
-    const now=performance.now();
-    if(now-last<450)return;
-    const a=arena.getBoundingClientRect(),r=real.getBoundingClientRect();
-    const cx=r.left+r.width/2,cy=r.top+r.height/2;
-    const dx=cx-e.clientX,dy=cy-e.clientY,d=Math.hypot(dx,dy);
-    if(d>95+Math.min(60,(now-start)/3000))return;
-    const k=170/(d||1);
-    const nx=Math.min(Math.max(cx+dx*k-a.left-r.width/2,0),a.width-r.width);
-    const ny=Math.min(Math.max(cy+dy*k-a.top-r.height/2,0),a.height-r.height);
-    if(Math.hypot(nx-(r.left-a.left),ny-(r.top-a.top))<50){say('Cornered! Fine, you can have this one.');return}
-    last=now;bump(3);say(pick(taunts));
-    real.style.left=nx+'px';real.style.top=ny+'px';
-  }
-  arena.addEventListener('pointermove',near);
-  arena.addEventListener('pointerdown',near);
-  return()=>{arena.removeEventListener('pointermove',near);arena.removeEventListener('pointerdown',near)};
+ const arena=$('arena'),taunts=['A near miss. Historic.','Your cursor has commitment issues.','Nope. Try with your other hand.','The button has places to be.','That click was emotionally close.'];
+ let last=0,wins=0,decoys=[],escaped=0;
+ const real=mkBtn('CLICK TO WIN');place(real);
+ function addDecoy(){if(decoys.length>=7)return;const d=mkBtn(pick(['Definitely real','100% the button','Winner button','Click for prize']),'alt');place(d);d.onclick=()=>{bump(5);say('Counterfeit button. You have been scammed by a rectangle.');place(d)};decoys.push(d)}
+ real.onclick=()=>{wins++;runScore++;bump(7);say(pick(['You got it! The button has filed an appeal.','Correct click. Incorrect universe.','Win registered. Then deleted.'])+' Clicks: '+wins);real.textContent=pick(['Again.','One more.','Surely now.']);place(real);if(wins%2===0)addDecoy();if(wins%4===0){arena.style.borderColor='var(--pink)';setTimeout(()=>arena.style.borderColor='',500)}};
+ function flee(e){const now=performance.now();if(now-last<380)return;const r=real.getBoundingClientRect(),a=arena.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(cx-e.clientX,cy-e.clientY);if(d>110)return;last=now;escaped++;bump(2);say(pick(taunts));let x=rand(0,a.width-real.offsetWidth),y=rand(0,a.height-real.offsetHeight);if(escaped%4===0){x=a.width-real.offsetWidth-x;y=a.height-real.offsetHeight-y}real.style.left=x+'px';real.style.top=y+'px';if(escaped%5===0)addDecoy()}
+ arena.addEventListener('pointermove',flee);arena.addEventListener('pointerdown',flee);
+ return()=>{arena.removeEventListener('pointermove',flee);arena.removeEventListener('pointerdown',flee)};
 }
-
-/* ---------- Level 2: The Flag That Hates You (drag it) ---------- */
+/* 2: The Flag That Hates You. Goals relocate, flags slip, decoys appear. */
 function level2(){
-  const arena=$('arena');arena.innerHTML='';
-  const goal=document.createElement('div');
-  goal.textContent='GOAL';
-  goal.style.cssText='position:absolute;width:90px;height:90px;border:3px dashed #5eead4;border-radius:16px;display:grid;place-items:center;color:#5eead4;font-weight:800';
-  const flag=document.createElement('div');
-  flag.textContent='🚩';
-  flag.style.cssText='position:absolute;font-size:2.4rem;cursor:grab;touch-action:none;user-select:none;line-height:1;padding:6px';
-  arena.appendChild(goal);arena.appendChild(flag);
-  const taunts=['It slipped out of your hand!','Too greasy.','So close. It disagreed.','The flag has other plans.'];
-  let need=2,slips=0,score=0,drag=false,gx=0,gy=0,sx=0,sy=0;
-  const cx=()=>parseFloat(flag.style.left)+flag.offsetWidth/2;
-  const cy=()=>parseFloat(flag.style.top)+flag.offsetHeight/2;
-  const dist=()=>Math.hypot(cx()-(gx+45),cy()-(gy+45));
-  function setup(){
-    const W=arena.clientWidth,H=arena.clientHeight;
-    gx=W*0.6+Math.random()*(W*0.4-100);gy=Math.random()*(H-90);
-    sx=10+Math.random()*(W*0.25);sy=Math.random()*(H-flag.offsetHeight);
-    goal.style.left=gx+'px';goal.style.top=gy+'px';
-    flag.style.left=sx+'px';flag.style.top=sy+'px';
-  }
-  setup();
-  say('Drag the flag into the goal.');
-  flag.onpointerdown=e=>{drag=true;flag.setPointerCapture(e.pointerId);flag.style.cursor='grabbing'};
-  flag.onpointermove=e=>{
-    if(!drag)return;
-    const r=arena.getBoundingClientRect();
-    flag.style.left=Math.max(0,Math.min(arena.clientWidth-flag.offsetWidth,e.clientX-r.left-flag.offsetWidth/2))+'px';
-    flag.style.top=Math.max(0,Math.min(arena.clientHeight-flag.offsetHeight,e.clientY-r.top-flag.offsetHeight/2))+'px';
-    if(dist()<55&&slips<need){
-      slips++;drag=false;bump(5);
-      say(pick(taunts)+' ('+slips+'/'+need+')');
-      flag.style.left=sx+'px';flag.style.top=sy+'px';
-    }
-  };
-  const drop=()=>{
-    if(!drag)return;
-    drag=false;flag.style.cursor='grab';
-    if(dist()<55&&slips>=need){
-      score++;need++;slips=0;bump(2);
-      say('Okay fine, you earned it. Flags delivered: '+score+'. The next one slips '+need+' times.');
-      flag.style.fontSize=Math.max(1.2,2.4-score*0.2)+'rem';
-      setup();
-    }
-  };
-  flag.onpointerup=drop;flag.onpointercancel=drop;
-  return()=>{};
+ const a=$('arena');a.innerHTML='';let delivered=0,slips=0,drag=false,decoy=null;
+ const goal=document.createElement('div');goal.textContent='GOAL';goal.style.cssText='position:absolute;width:84px;height:84px;border:3px dashed #5eead4;border-radius:16px;display:grid;place-items:center;color:#5eead4;font-weight:900';
+ const flag=document.createElement('button');flag.textContent='🚩';flag.setAttribute('aria-label','Drag the flag');flag.style.cssText='position:absolute;font-size:2.3rem;cursor:grab;touch-action:none;user-select:none;background:transparent;border:0;padding:6px';
+ a.append(goal,flag);
+ let gx=0,gy=0,sx=0,sy=0,required=2;
+ function setup(){const W=a.clientWidth,H=a.clientHeight;gx=rand(W*.52,Math.max(W*.53,W-94));gy=rand(4,H-94);sx=rand(5,W*.22);sy=rand(5,H-60);goal.style.left=gx+'px';goal.style.top=gy+'px';flag.style.left=sx+'px';flag.style.top=sy+'px';if(decoy)decoy.remove();if(delivered%2===1){decoy=goal.cloneNode(true);decoy.textContent='GOAL?';decoy.style.borderColor='#ff3e9a';decoy.style.color='#ff3e9a';decoy.style.left=rand(5,W-94)+'px';decoy.style.top=rand(5,H-94)+'px';a.appendChild(decoy)}}
+ function dist(){return Math.hypot(parseFloat(flag.style.left)+flag.offsetWidth/2-(gx+42),parseFloat(flag.style.top)+flag.offsetHeight/2-(gy+42))}
+ setup();say('Drag the flag into the goal. It has trust issues.');
+ flag.onpointerdown=e=>{drag=true;flag.setPointerCapture(e.pointerId);flag.style.cursor='grabbing'};
+ flag.onpointermove=e=>{if(!drag)return;const r=a.getBoundingClientRect();flag.style.left=Math.max(0,Math.min(a.clientWidth-flag.offsetWidth,e.clientX-r.left-flag.offsetWidth/2))+'px';flag.style.top=Math.max(0,Math.min(a.clientHeight-flag.offsetHeight,e.clientY-r.top-flag.offsetHeight/2))+'px';if(dist()<55&&slips<required){slips++;drag=false;bump(4);say(pick(['It slipped!','The flag has rejected your offer.','Almost delivered. Almost.'])+' '+slips+'/'+required);flag.style.left=sx+'px';flag.style.top=sy+'px'}};
+ function drop(){if(!drag)return;drag=false;flag.style.cursor='grab';if(dist()<58&&slips>=required){delivered++;runScore++;required=Math.min(5,2+Math.floor(delivered/2));bump(2);say('Delivered: '+delivered+'. The goal has moved. Obviously.');setup()}else if(dist()>=58){bump(1);say('Wrong address. The flag is not paying for shipping.')} }
+ flag.onpointerup=drop;flag.onpointercancel=drop;
+ const resize=()=>setup();addEventListener('resize',resize);
+ return()=>removeEventListener('resize',resize);
 }
-
-/* ---------- Level 3: Loading Bar from Hell (spam click) ---------- */
+/* 3: Loading Bar from Hell. Click rhythm, fake finishes and pop quizzes. */
 function level3(){
-  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 8%"><div style="width:100%;height:26px;border-radius:14px;background:rgba(255,255,255,.15);overflow:hidden"><div id="lfill" style="height:100%;width:0;background:var(--pink)"></div></div><div id="lcps" style="font-weight:800"></div><button class="btn" id="lclick" style="font-size:1.4rem;padding:18px 36px">CLICK FAST</button></div>';
-  const fill=$('lfill'),cps=$('lcps'),btn=$('lclick');
-  let p=0,loads=0,glitches=2+Math.floor(Math.random()*2),clicks=[];
-  btn.onclick=()=>{clicks.push(performance.now())};
-  say('Loading... Keep clicking. Under 3 clicks per second and it drains.');
-  const t=setInterval(()=>{
-    const now=performance.now();
-    clicks=clicks.filter(c=>now-c<=1000);
-    const n=clicks.length;
-    if(n>=3){p+=Math.min(1.1,.55+.15*(n-3))}
-    else{p=Math.max(0,p-.3);bump(.2)}
-    if(p>=99&&glitches>0){
-      glitches--;p=30+Math.random()*30;bump(5);
-      say(pick(['Stuck at 99%... restarting for performance.','Rate your experience while you wait!','Almost there. Almost.','Error 0: everything is fine.']));
-    }else if(p>=100){
-      loads++;p=0;glitches=2+Math.floor(Math.random()*2);bump(3);
-      say('Loaded! ('+loads+') Now loading the next thing...');
-    }
-    fill.style.width=Math.min(p,100)+'%';
-    cps.textContent='Loading '+Math.floor(Math.min(p,99.9))+'%. Clicks per second: '+n+' (need 3)';
-  },100);
-  return()=>clearInterval(t);
+ makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:8%"><div style="width:100%;height:26px;border-radius:14px;background:#ffffff25;overflow:hidden"><div id="lfill" style="height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--pink))"></div></div><div id="lcps" style="font-weight:800">Preparing disappointment...</div><button class="btn" id="lclick" style="font-size:1.3rem;padding:18px 30px">CLICK FAST</button><div id="lstatus">0 / 100</div></div>');
+ const fill=$('lfill'),cps=$('lcps'),btn=$('lclick'),status=$('lstatus');let p=0,loads=0,glitches=3,clicks=[],phase=0;
+ btn.onclick=()=>{clicks.push(performance.now());if(Math.random()<.035){p=Math.max(0,p-12);say('A click was lost in transit. Please contact nobody.');bump(1)}};
+ say('Keep it above 3 clicks per second. The progress bar is definitely honest.');
+ const t=setInterval(()=>{const now=performance.now();clicks=clicks.filter(c=>now-c<1000);const n=clicks.length;p=n>=3?p+Math.min(1.4,.55+(n-3)*.17):Math.max(0,p-.42);if(p>=96&&glitches>0){glitches--;p=rand(31,59);bump(5);say(pick(['99% is a lifestyle, not a destination.','Update required. Updating your patience...','We found another 1% to load.','Loading the loading screen.']))}else if(p>=100){loads++;p=0;glitches=3;bump(4);say('Complete! Now verifying that it was complete. '+loads+' loops survived.')}fill.style.width=Math.min(100,p)+'%';cps.textContent='Clicks in last second: '+n+' / 3 required';status.textContent='Progress: '+Math.floor(p)+'%  |  Completed loops: '+loads},100);
+ return()=>clearInterval(t);
 }
-
-/* ---------- Level 4: Liar Signs (arrow keys) ---------- */
+/* 4: Liar Signs. Keyboard, clickable doors, streaks and fake helpful hints. */
 function level4(){
-  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:12px"><div id="sign" style="padding:14px 22px;border-radius:12px;font-size:1.3rem;font-weight:800;border:4px solid"></div><div id="doors" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center"></div></div>';
-  const names=['Left','Middle','Right'],sign=$('sign'),doors=$('doors'),els=[];
-  let correct=0,streak=0,lane=1;
-  function round(){
-    const pointsTo=Math.floor(Math.random()*3),truthful=Math.random()<0.3;
-    correct=truthful?pointsTo:(pointsTo+1+Math.floor(Math.random()*2))%3;
-    const col=truthful?'#4cc9f0':'#ff5a5f';
-    sign.textContent='Go '+names[pointsTo]+'!';
-    sign.style.borderColor=col;sign.style.color=col;
-  }
-  function paint(){els.forEach((d,i)=>{d.style.outline=i===lane?'4px solid #ffd23f':'none';d.style.transform=i===lane?'translateY(-6px)':'none'})}
-  function enter(i){
-    if(i===correct){streak++;bump(1);say('Safe! Streak: '+streak+'.')}
-    else{streak=0;bump(6);say('Spikes! The sign lied. Probably.')}
-    round();
-  }
-  names.forEach((n,i)=>{
-    const d=document.createElement('div');
-    d.className='btn alt';d.textContent=n+' door';d.style.transition='transform .1s';
-    d.onclick=()=>{lane=i;paint();enter(i)};
-    doors.appendChild(d);els.push(d);
-  });
-  const kd=e=>{
-    if(e.key==='ArrowLeft'||e.key==='a'){lane=Math.max(0,lane-1);paint();e.preventDefault()}
-    else if(e.key==='ArrowRight'||e.key==='d'){lane=Math.min(2,lane+1);paint();e.preventDefault()}
-    else if(e.key==='ArrowUp'||e.key===' '||e.key==='Enter'){enter(lane);e.preventDefault()}
-  };
-  addEventListener('keydown',kd);
-  say('Follow the sign. Left and right to pick a door, up or space to walk in.');
-  round();paint();
-  return()=>removeEventListener('keydown',kd);
+ makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:12px"><div id="sign" style="padding:14px 22px;border-radius:12px;font-size:1.3rem;font-weight:900;border:4px solid"></div><div id="doors" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"></div><div id="hint" style="opacity:.7">A / D to move, SPACE to enter</div></div>');
+ const names=['LEFT','MIDDLE','RIGHT'],sign=$('sign'),doors=$('doors'),els=[];let truth=0,lane=1,streak=0,rounds=0,lieRate=.72;
+ function round(){const shown=Math.floor(Math.random()*3),truthful=Math.random()>lieRate;truth=truthful?shown:(shown+1+Math.floor(Math.random()*2))%3;sign.textContent=pick(['GO '+names[shown]+'!','SAFEST: '+names[shown],'DEFINITELY '+names[shown]]);sign.style.color=truthful?'var(--blue)':'var(--pink)';sign.style.borderColor=sign.style.color;if(rounds>0&&rounds%5===0){sign.textContent='THE DOOR IS BEHIND YOU';truth=(truth+1)%3}}
+ function paint(){els.forEach((d,i)=>{d.style.outline=i===lane?'4px solid var(--sun)':'none';d.style.transform=i===lane?'translateY(-6px)':'none'})}
+ function enter(){rounds++;if(lane===truth){streak++;runScore++;bump(1);say(pick(['Safe. Suspiciously safe.','You made it. The sign is furious.','Correct! Your reward is another sign.'])+' Streak: '+streak)}else{streak=0;bump(7);say('Wrong door. The sign has issued a statement denying responsibility.')}if(rounds%4===0)lieRate=Math.min(.9,lieRate+.04);round();paint()}
+ names.forEach((n,i)=>{const d=document.createElement('button');d.className='btn alt';d.textContent=n+' DOOR';d.onclick=()=>{lane=i;paint();enter()};doors.appendChild(d);els.push(d)});
+ const kd=e=>{if(['ArrowLeft','a','A'].includes(e.key)){lane=Math.max(0,lane-1);paint();e.preventDefault()}else if(['ArrowRight','d','D'].includes(e.key)){lane=Math.min(2,lane+1);paint();e.preventDefault()}else if([' ','Enter','ArrowUp'].includes(e.key)){enter();e.preventDefault()}};addEventListener('keydown',kd);say('Follow the sign. It has a 28% honesty rate.');round();paint();return()=>removeEventListener('keydown',kd);
 }
-/* ---------- Level 5: Control Chaos Runner ---------- */
+/* 5: Control Chaos Runner. Responsive canvas, touch zones, shields and flips. */
 function level5(){
-  const arena=$('arena');arena.innerHTML='';
-  const cv=document.createElement('canvas');
-  cv.width=arena.clientWidth;cv.height=arena.clientHeight;
-  cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';
-  arena.appendChild(cv);
-  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
-  let px=W/2,rev=false,obs=[],keyL=0,keyR=0,ptr=0,raf,spawnT=0,warned=false;
-  const t0=performance.now();let last=t0,nextFlip=t0+10000;
-  const kd=e=>{if(e.key==='ArrowLeft'||e.key==='a')keyL=1;if(e.key==='ArrowRight'||e.key==='d')keyR=1};
-  const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a')keyL=0;if(e.key==='ArrowRight'||e.key==='d')keyR=0};
-  const pd=e=>{const r=cv.getBoundingClientRect();ptr=e.clientX<r.left+r.width/2?-1:1};
-  const pu=()=>{ptr=0};
-  addEventListener('keydown',kd);addEventListener('keyup',ku);
-  cv.addEventListener('pointerdown',pd);addEventListener('pointerup',pu);
-  say('Dodge the falling blocks. Arrow keys, or press the left and right halves.');
-  function frame(now){
-    const dt=Math.min(.05,(now-last)/1000);last=now;
-    const el=(now-t0)/1000;
-    if(!warned&&now>=nextFlip-1000){warned=true;say('uh oh...');arena.style.borderColor='#ffd23f'}
-    if(now>=nextFlip){
-      rev=!rev;nextFlip+=10000;warned=false;arena.style.borderColor='';bump(3);
-      say(rev?'Controls reversed!':'Controls back to normal. Probably.');
-    }
-    const raw=(keyR-keyL)||ptr;
-    px=Math.max(16,Math.min(W-16,px+(rev?-raw:raw)*300*dt));
-    spawnT-=dt;
-    if(spawnT<=0){obs.push({x:Math.random()*(W-30)+15,y:-20});spawnT=Math.max(.35,.9-el*.008)}
-    const sp=170+el*3;
-    ctx.clearRect(0,0,W,H);
-    obs=obs.filter(o=>{
-      o.y+=sp*dt;
-      if(o.y>H+20)return false;
-      if(Math.abs(o.x-px)<28&&Math.abs(o.y-(H-30))<24){bump(6);say('Ouch! Keep going.');return false}
-      ctx.fillStyle='#ff3e9a';ctx.fillRect(o.x-13,o.y-13,26,26);
-      return true;
-    });
-    ctx.fillStyle='#4cc9f0';ctx.fillRect(px-16,H-42,32,24);
-    if(rev){ctx.fillStyle='#ffd23f';ctx.font='bold 16px sans-serif';ctx.fillText('REVERSED',10,22)}
-    raf=requestAnimationFrame(frame);
-  }
-  raf=requestAnimationFrame(frame);
-  return()=>{
-    cancelAnimationFrame(raf);
-    removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',pu);
-    arena.style.borderColor='';
-  };
+ const a=$('arena');a.innerHTML='';const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';a.appendChild(cv);const ctx=cv.getContext('2d');
+ let W=0,H=0,px=0,rev=false,obs=[],power=[],left=0,right=0,ptr=0,raf,last=performance.now(),spawn=0,nextFlip=performance.now()+9000,shield=0,score=0,dead=false;
+ function resize(){const r=a.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);px=Math.min(Math.max(px,18),W-18);if(!px)px=W/2}resize();addEventListener('resize',resize);
+ const kd=e=>{if(e.key==='ArrowLeft'||e.key==='a')left=1;if(e.key==='ArrowRight'||e.key==='d')right=1;if(safeKey(e))e.preventDefault()};
+ const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a')left=0;if(e.key==='ArrowRight'||e.key==='d')right=0};
+ const pd=e=>{const r=cv.getBoundingClientRect();ptr=e.clientX<r.left+r.width/2?-1:1};const pu=()=>ptr=0;
+ addEventListener('keydown',kd);addEventListener('keyup',ku);cv.addEventListener('pointerdown',pd);addEventListener('pointerup',pu);
+ say('Dodge pink blocks. Blue orbs give a temporary shield. Controls reverse every 9 seconds.');
+ function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;const elapsed=(now-start)/1000;if(now>=nextFlip){rev=!rev;nextFlip=now+9000;bump(2);say(rev?'REVERSED! Your fingers have been reassigned.':'Normal controls. For a limited time.')}const input=(right-left)||ptr;px=Math.max(17,Math.min(W-17,px+(rev?-input:input)*330*dt));spawn-=dt;if(spawn<=0){obs.push({x:rand(14,W-14),y:-20,s:rand(18,29)});if(Math.random()<.16)power.push({x:rand(14,W-14),y:-20});spawn=Math.max(.28,.8-elapsed*.006)}obs=obs.filter(o=>{o.y+=(165+elapsed*2.4)*dt;if(o.y>H+25)return false;if(Math.abs(o.x-px)<o.s/2+13&&Math.abs(o.y-(H-32))<o.s/2+12){if(shield>0){shield=0;bump(1);say('Shield absorbed it. Convenient.')}else{bump(4);say('Bonk. That block was personally offended.')}return false}return true});power=power.filter(o=>{o.y+=145*dt;if(o.y>H+20)return false;if(Math.abs(o.x-px)<25&&Math.abs(o.y-(H-32))<28){shield=5;runScore++;say('SHIELD! Five seconds of being almost invincible.');return false}return true});ctx.clearRect(0,0,W,H);ctx.fillStyle='#ff3e9a';obs.forEach(o=>ctx.fillRect(o.x-o.s/2,o.y-o.s/2,o.s,o.s));ctx.fillStyle='#ffd23f';power.forEach(o=>{ctx.beginPath();ctx.arc(o.x,o.y,8,0,Math.PI*2);ctx.fill()});if(shield>0){shield-=dt;ctx.strokeStyle='#4cc9f0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,H-32,24,0,Math.PI*2);ctx.stroke()}ctx.fillStyle='#4cc9f0';ctx.fillRect(px-14,H-43,28,22);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('SCORE '+runScore,10,20);if(rev)ctx.fillText('REVERSED',10,39);raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame);return()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',pu)};
 }
-
-/* ---------- Level 6: Gaslight Quiz (type the answer) ---------- */
+/* 6: Gaslight Quiz. Mixed question types, streaks, timed fake-outs. */
 function level6(){
-  const Q=[
-    ['What is 2 + 2?',['4','four']],
-    ['Which planet is closest to the Sun?',['mercury']],
-    ['How many days are in a week?',['7','seven']],
-    ['What color do you get mixing blue and yellow?',['green']],
-    ['Which animal says "meow"?',['cat']],
-    ['How many legs does a spider have?',['8','eight']],
-    ['What is the capital of France?',['paris']],
-    ['What do bees make?',['honey']],
-    ['Which is the largest ocean?',['pacific','pacific ocean','the pacific']],
-    ['How many minutes are in an hour?',['60','sixty']],
-    ['What is frozen water called?',['ice']],
-    ['Which shape has three sides?',['triangle']]
-  ];
-  $('arena').innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px"><div id="q" style="font-size:1.3rem;font-weight:800"></div><input id="ans" type="text" autocomplete="off" placeholder="Type your answer" style="padding:12px 16px;font-size:1.1rem;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:var(--ink);width:min(80%,320px);text-align:center"><button class="btn alt" id="send">Answer</button></div>';
-  const inp=$('ans'),timers=[];
-  let locked=false,score=0,cur=null;
-  function ask(){
-    locked=false;cur=pick(Q);
-    $('q').textContent=cur[0];inp.value='';inp.disabled=false;inp.focus();
-  }
-  function submit(){
-    if(locked)return;
-    const v=inp.value.trim().toLowerCase();
-    if(!v)return;
-    locked=true;inp.disabled=true;
-    const ok=cur[1].includes(v);
-    if(ok&&Math.random()<0.45){
-      bump(6);say('Hmm... Wrong!');
-      timers.push(setTimeout(()=>{say('Just kidding, that was correct.');score++;timers.push(setTimeout(ask,1500))},1800));
-    }else if(ok){score++;say('Correct! ('+score+')');timers.push(setTimeout(ask,1200))}
-    else{bump(3);say('Wrong!');timers.push(setTimeout(ask,1300))}
-  }
-  $('send').onclick=submit;
-  inp.onkeydown=e=>{if(e.key==='Enter')submit()};
-  say('Easy questions. Type your answer and press Enter.');
-  ask();
-  return()=>timers.forEach(clearTimeout);
+ const Q=[
+ ['What is 2 + 2?',['4','four']],['Which planet is closest to the Sun?',['mercury']],['How many days are in a week?',['7','seven']],['Mix blue and yellow. What colour?',['green']],['How many legs does a spider have?',['8','eight']],['What is the capital of France?',['paris']],['What do bees make?',['honey']],['Largest ocean on Earth?',['pacific','pacific ocean','the pacific']],['Minutes in an hour?',['60','sixty']],['Frozen water is called?',['ice']],['Which shape has three sides?',['triangle']],['What is 9 x 7?',['63','sixty three']],['How many months have 28 days?',['12','twelve','all']],['Which is heavier: 1 kg of steel or 1 kg of feathers?',['same','equal','same weight','neither']]];
+ makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px"><div id="qcount" class="game-chip">QUESTION 1</div><div id="q" style="font-size:clamp(1.05rem,3vw,1.35rem);font-weight:900"></div><input id="ans" type="text" autocomplete="off" placeholder="Type your answer" style="padding:12px 16px;font-size:1.05rem;border-radius:12px;border:2px solid #ffffff66;background:#0006;color:var(--ink);width:min(85%,340px);text-align:center"><button class="btn alt" id="send">LOCK IT IN</button><div id="qstreak">Streak: 0</div></div>');
+ const inp=$('ans'),timers=[];let locked=false,score=0,streak=0,cur=null,index=0;
+ function ask(){locked=false;cur=pick(Q);index++;$('qcount').textContent='QUESTION '+index; $('q').textContent=cur[0];inp.value='';inp.disabled=false;inp.focus()}
+ function submit(){if(locked)return;const v=inp.value.trim().toLowerCase().replace(/[.!?]/g,'');if(!v)return;locked=true;inp.disabled=true;const ok=cur[1].includes(v);if(ok){score++;streak++;runScore++;$('qstreak').textContent='Correct: '+score+' | Streak: '+streak;if(Math.random()<.42){bump(3);say('INCORRECT. Wait. The answer key has been bribed.');timers.push(setTimeout(()=>{say('Just kidding. Correct.');timers.push(setTimeout(ask,1000))},1200))}else{say(pick(['Correct. Annoyingly competent.','Right answer. Do not get confident.','Correct! The quizmaster is checking the rules.']));timers.push(setTimeout(ask,950))}}else{streak=0;bump(4);$('qstreak').textContent='Correct: '+score+' | Streak: 0';say(pick(['Wrong. The answer was apparently not that.','Incorrect. The question denies being asked.','Nope. The quiz has standards. Barely.']));timers.push(setTimeout(ask,1300))}}
+ $('send').onclick=submit;inp.onkeydown=e=>{if(e.key==='Enter')submit()};say('Answer quickly. The quiz will occasionally lie about being right.');ask();return()=>timers.forEach(clearTimeout);
 }
-
-/* Add new levels here: games[7]=level7; etc. */
-const games={1:level1,2:level2,3:level3,4:level4,5:level5,6:level6};
-
-/* ---------- Flow ---------- */
-$('fakeStart').onclick=()=>{};            /* does nothing, on purpose */
+/* 7: Do Not Click. Every instruction is bait. Watch the rule, then break it. */
+function level7(){
+ makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px"><div id="rule" style="font-size:1.35rem;font-weight:900">DO NOT CLICK THE BUTTON</div><button id="bait" class="btn">DO NOT CLICK</button><div id="count">Rule changes in 5...</div></div>');
+ const btn=$('bait'),rule=$('rule'),count=$('count');let round=0,remaining=5,interval=setInterval(()=>{remaining--;count.textContent='Rule changes in '+remaining+'...';if(remaining<=0){round++;remaining=5;const modes=['CLICK ONLY WHEN THE BUTTON IS BLUE','DO NOT CLICK THE BUTTON','CLICK THE BUTTON TWICE','IGNORE THE TEXT. CLICK ONCE','CLICK WHEN THE BUTTON SAYS WAIT'];rule.textContent=modes[round%modes.length];btn.textContent=pick(['CLICK','WAIT','NOT NOW','ABSOLUTELY NOT']);btn.style.background=pick(['var(--pink)','var(--blue)','var(--sun)']);count.textContent='Rule '+(round+1)+' | decide quickly';}},1000);
+ btn.onclick=()=>{bump(2);runScore++;say(pick(['You followed the instruction. Suspicious.','You disobeyed. Also suspicious.','The button has no legal obligation to explain itself.','That counted. We will not tell you what counted.']))};
+ say('Read the instruction. Then question why it exists.');return()=>clearInterval(interval);
+}
+/* 8: The Pixel Gauntlet. Guide the dot through gates; gaps shift. */
+function level8(){
+ makePanel('<canvas id="gauntlet" style="width:100%;height:100%;touch-action:none"></canvas><div style="position:absolute;bottom:8px;left:0;right:0;font-size:.85rem;pointer-events:none">Move with pointer / touch, or ← → keys</div>');
+ const cv=$('gauntlet'),ctx=cv.getContext('2d');let W,H,x=0,y=0,gates=[],left=0,right=0,raf,last=performance.now(),score=0,inv=0;
+ function resize(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);x=x||W/2;y=H-48}resize();const kd=e=>{if(e.key==='ArrowLeft'||e.key==='a')left=1;if(e.key==='ArrowRight'||e.key==='d')right=1};const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a')left=0;if(e.key==='ArrowRight'||e.key==='d')right=0};const pm=e=>{const r=cv.getBoundingClientRect();x=Math.max(8,Math.min(W-8,e.clientX-r.left))};addEventListener('keydown',kd);addEventListener('keyup',ku);cv.addEventListener('pointermove',pm);
+ function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;if(Math.random()<dt*.8)gates.push({y:-12,gap:rand(45,W-45),w:rand(65,105),speed:135+score*2,passed:false});x=Math.max(8,Math.min(W-8,x+(right-left)*260*dt));gates=gates.filter(g=>{g.y+=g.speed*dt;if(g.y>H+15)return false;if(!g.passed&&g.y>y){g.passed=true;if(Math.abs(x-g.gap)<g.w/2){score++;runScore++;bump(.6);say('Gate cleared: '+score+'. The next one is less polite.')}else{bump(4);say('You clipped the gate. The pixel inspector has been notified.')}}return true});ctx.clearRect(0,0,W,H);ctx.fillStyle='#ff3e9a';gates.forEach(g=>{ctx.fillRect(0,g.y,g.gap-g.w/2,12);ctx.fillRect(g.gap+g.w/2,g.y,W-g.gap-g.w/2,12)});ctx.fillStyle='#4cc9f0';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.fillText('GATES '+score,10,20);raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);
+ return()=>{cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
+}
+/* 9: Autocorrect Apocalypse. Match the target while autocorrect mutates your typing. */
+function level9(){
+ const words=['BANANA','POTATO','TURBO','WAFFLE','ROBOT','PICKLE','CHAOS','SPAGHETTI','PENGUIN','PANCAKE','LASER','BROCCOLI'];
+ makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:12px"><div class="game-chip">TYPE THE WORD EXACTLY</div><div id="target" style="font-size:clamp(1.7rem,7vw,2.7rem);font-weight:1000;letter-spacing:.12em"></div><input id="typed" autocomplete="off" autocapitalize="characters" placeholder="Type here" style="width:min(90%,360px);padding:14px;border-radius:12px;border:2px solid #ffffff66;background:#0006;color:white;text-align:center;font-size:1.2rem"><button class="btn alt" id="submitword">SUBMIT</button><div id="attempts">Autocorrect: ON</div></div>');
+ const inp=$('typed'),target=$('target'),attempts=$('attempts');let word='',round=0,lock=false;
+ function next(){word=pick(words);target.textContent=word;inp.value='';inp.disabled=false;lock=false;inp.focus();attempts.textContent='Round '+(++round)+' | Autocorrect: ON'}
+ function transform(v){const swaps=[['A','E'],['O','U'],['I','Y'],['B','P'],['T','D']];let out=v.toUpperCase();if(Math.random()<.72){const [a,b]=pick(swaps);out=out.replace(a,b)}return out}
+ function submit(){if(lock||!inp.value.trim())return;lock=true;inp.disabled=true;const raw=inp.value.trim().toUpperCase(),changed=transform(raw);if(raw===word){runScore++;bump(1);say('Correct spelling. Autocorrect has been overruled.');setTimeout(next,850)}else if(changed===word){bump(4);say('Autocorrect changed it into the right answer. You still lose.');setTimeout(next,1200)}else{bump(3);say('Your keyboard has made a statement. It is not helpful.');setTimeout(next,1100)}}
+ $('submitword').onclick=submit;inp.onkeydown=e=>{if(e.key==='Enter')submit()};say('Type the displayed word. The keyboard may have its own agenda.');next();return()=>{};
+}
+/* 10: The Rage Throne. Boss phases remix the earlier mechanics. */
+function level10(){
+ makePanel('<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px"><div id="boss" style="font-size:1.5rem;font-weight:1000">THE RAGE THRONE</div><div style="width:min(90%,400px);height:18px;background:#ffffff25;border-radius:20px;overflow:hidden"><div id="bossfill" style="height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--sun))"></div></div><div id="challenge" style="font-weight:800">Boss is preparing an unreasonable demand...</div><div id="bossarea" style="width:100%;min-height:125px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap"></div><div id="phase">Phase 1 / 5</div></div>');
+ let phase=1,hp=100,clicks=0,correct=0,interval=null,btns=[];
+ const area=$('bossarea'),challenge=$('challenge'),fill=$('bossfill');
+ function damage(n){hp=Math.max(0,hp-n);fill.style.width=hp+'%';if(hp<=0){hp=100;phase=phase%5+1;runScore+=2;bump(5);$('phase').textContent='Phase '+phase+' / 5';say('The throne has entered phase '+phase+'. It refuses to retire.');startPhase()}}
+ function startPhase(){area.innerHTML='';btns=[];if(phase===1){challenge.textContent='PHASE 1: Click the real button. The decoys are very convincing.';for(let i=0;i<3;i++){const b=mkBossButton(i===1?'REAL?':'CLICK ME');b.onclick=()=>{if(i===1){damage(28);say('Direct hit. The throne is mildly inconvenienced.')}else{bump(5);say('Decoy. The throne sends its regards.')}}}}else if(phase===2){challenge.textContent='PHASE 2: Click only when the button says NOW.';let b=mkBossButton('NOT NOW');b.onclick=()=>{if(b.textContent==='NOW'){damage(25);say('You caught the timing!')}else{bump(5);say('Too early. The throne enjoys punctuality.') }};let flip=setInterval(()=>{if(!running){clearInterval(flip);return}b.textContent=pick(['WAIT','NOW','NOT NOW','TOO LATE'])},650);btns.push({remove:()=>clearInterval(flip)})}else if(phase===3){challenge.textContent='PHASE 3: Follow the arrow. It is probably lying.';let dirs=['LEFT','MIDDLE','RIGHT'],truth=Math.floor(Math.random()*3);challenge.textContent='Choose the '+dirs[(truth+1)%3]+' button.';dirs.forEach((d,i)=>{const b=mkBossButton(d);b.onclick=()=>{if(i===truth){damage(24);say('The arrow lied. You learned its language.')}else{bump(4);say('Wrong lane. The throne has excellent signage.')};startPhase()}})}else if(phase===4){challenge.textContent='PHASE 4: Type THRONE, unless autocorrect has opinions.';const inp=document.createElement('input');inp.placeholder='Type THRONE';inp.style.cssText='padding:12px;width:170px;border-radius:10px';const b=mkBossButton('ATTACK');area.append(inp,b);b.onclick=()=>{if(inp.value.trim().toUpperCase()==='THRONE'){damage(26);say('The word has power. Unfortunate for the throne.')}else{bump(4);say('Incorrect password to the throne. Naturally.')}}}else{challenge.textContent='PHASE 5: Dodge the boss attack. Move left and right.';let b=mkBossButton('DODGE LEFT');let side=0;b.onclick=()=>{side++;b.textContent=side%2?'DODGE RIGHT':'DODGE LEFT';if(side%3===0){damage(30);say('Combo! The throne is wobbling.')}else{bump(2);say('Nice dodge. Probably.') }}}}
+ function mkBossButton(t){const b=document.createElement('button');b.className='btn alt';b.textContent=t;area.appendChild(b);return b}
+ startPhase();say('Defeat the boss by surviving its five increasingly petty phases.');
+ return()=>btns.forEach(x=>x.remove&&x.remove());
+}
+/* Preserve the original fake-start gag. It is intentional. */
+const games={1:level1,2:level2,3:level3,4:level4,5:level5,6:level6,7:level7,8:level8,9:level9,10:level10};
+$('fakeStart').onclick=()=>{}; 
 $('leaveLobby').onclick=()=>{$('lobby').hidden=true;$('game').hidden=false;begin()};
-$('quit').onclick=end;
-$('x').onclick=()=>{if(running)end();location.href='levels.html'};
-$('again').onclick=()=>location.reload();
-
-function tick(){
-  const s=(performance.now()-start)/1000;
-  $('timer').textContent=clock(s);
-  if(s>=MIN_SECONDS){
-    $('quit').hidden=false;$('x').hidden=false;
-    $('gate').textContent='You can leave now.';
-  }else{
-    $('gate').textContent='Exit unlocks in '+Math.ceil(MIN_SECONDS-s)+'s';
-  }
-}
-function begin(){
-  running=true;start=performance.now();
-  $('quit').hidden=true;$('x').hidden=true;
-  timer=setInterval(tick,100);tick();
-  if(games[N])stopLevel=games[N]();
-  else $('arena').innerHTML='<p style="padding:40px">This level is still being built. Check back soon.</p>';
-}
-function end(){
-  if(!running)return;
-  running=false;clearInterval(timer);
-  if(stopLevel)stopLevel();
-  const s=(performance.now()-start)/1000,built=!!games[N],isNew=built&&saveBest(N,s);
-  $('x').hidden=false;
-  $('game').hidden=true;$('result').hidden=false;
-  $('survived').textContent=built?fmt(s):'This level has no game yet.';
-  $('recordLine').textContent=!built?'':isNew?'New best for this level!':'Best: '+fmt(getBest(N));
-}
+$('quit').onclick=end;$('x').onclick=()=>{if(running)end();location.href='levels.html'};$('again').onclick=()=>location.reload();
+function tick(){const s=(performance.now()-start)/1000;$('timer').textContent=clock(s);if(s>=MIN_SECONDS){$('quit').hidden=false;$('x').hidden=false;$('gate').textContent='Exit unlocked. You may leave the simulation.'}else{$('gate').textContent='Exit unlocks in '+Math.ceil(MIN_SECONDS-s)+'s'}}
+function begin(){running=true;start=performance.now();$('quit').hidden=true;$('x').hidden=true;timer=setInterval(tick,100);tick();stopLevel=games[N]()}
+function end(){if(!running)return;running=false;clearInterval(timer);if(stopLevel)stopLevel();const s=(performance.now()-start)/1000,isNew=saveBest(N,s);$('x').hidden=false;$('game').hidden=true;$('result').hidden=false;$('survived').textContent='You endured '+fmt(s)+'. Chaos score: '+runScore;$('recordLine').textContent=isNew?'New survival record!': 'Best: '+fmt(getBest(N))}
 </script>
 </body>
 </html>
